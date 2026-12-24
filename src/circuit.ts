@@ -1,3 +1,5 @@
+import { addMarkings } from "./markings.ts";
+import { wetSurface } from "./wet.ts";
 import * as T from "three";
 
 /** An original closed lap; distances along it drive the car and camera. */
@@ -93,8 +95,9 @@ export function circuit(scene: T.Scene) {
     const mesh = new T.Mesh(geometry, material);
     mesh.receiveShadow = true;
     scene.add(mesh);
+    return geometry;
   }
-  ribbon(8, 0, -0.025, asphalt);
+  const road = ribbon(8, 0, -0.025, asphalt);
   const edge = new T.MeshStandardMaterial({
     color: 0xfafaf7,
     side: T.DoubleSide,
@@ -175,14 +178,30 @@ export function circuit(scene: T.Scene) {
     end,
   );
 
+  addMarkings(scene, curve, length);
+  let reflection: ReturnType<typeof wetSurface> | undefined;
+  function clearReflection() {
+    if (!reflection) return;
+    scene.remove(reflection);
+    reflection.geometry.dispose();
+    reflection.dispose();
+    reflection = undefined;
+  }
   return {
     curve,
     length,
     setWet(wet: boolean) {
-      asphalt.roughness = wet ? 0.48 : 0.94;
-      asphalt.color.setHex(wet ? 0x363d3f : 0x45494a);
+      if (wet && !reflection) {
+        reflection = wetSurface(road);
+        scene.add(reflection);
+      }
+      if (!wet) clearReflection();
+      edge.roughness = wet ? 0.32 : 1;
+      asphalt.roughness = wet ? 0.29 : 0.94;
+      asphalt.color.setHex(wet ? 0x242c33 : 0x45494a);
     },
     dispose() {
+      clearReflection();
       aggregate.dispose();
     },
   };

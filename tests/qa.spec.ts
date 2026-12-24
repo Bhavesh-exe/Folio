@@ -60,10 +60,7 @@ test("reduced motion during a slow car download leaves no canvas", async ({
   try {
     await carRequested;
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(page.locator("#motion")).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    await expect(page.locator("#stage")).toHaveAttribute("data-mode", "still");
   } finally {
     release();
   }
@@ -89,20 +86,11 @@ test("a direct About link defers the car until returning to the top", async ({
   await expect(page.locator("#stage canvas")).toBeVisible();
 });
 
-test("a corrupt success response can be retried", async ({ page }) => {
-  let attempts = 0;
+test("a corrupt model uses the animated fallback", async ({ page }) => {
   await page.route("**/*.glb", (route) =>
-    ++attempts === 1
-      ? route.fulfill({ status: 200, body: "bad model" })
-      : route.continue(),
+    route.fulfill({ status: 200, body: "bad model" }),
   );
   await page.goto(production);
-  await expect.poll(() => attempts).toBe(1);
-  await expect(page.locator("#motion")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
-  await page.locator("#motion").click();
-  await expect(page.locator("#stage canvas")).toBeVisible();
-  expect(attempts).toBe(2);
+  await expect(page.locator("#stage")).toHaveAttribute("data-mode", "flow");
+  await expect(page.locator("#stage canvas")).toHaveCount(0);
 });

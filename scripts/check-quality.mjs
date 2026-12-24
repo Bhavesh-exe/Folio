@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { FrameQuality } from "../src/quality.ts";
+import { FrameQuality, pixelRatio } from "../src/quality.ts";
 
 function frames(controller, delta, count) {
   const events = [];
@@ -70,3 +70,17 @@ assert.equal(uneven.tier, 1);
 const stalled = new FrameQuality();
 assert.deepEqual(frames(stalled, 300, 91), ["change", "change", "fallback"]);
 console.log("Frame quality checks passed.");
+
+for (const [width, height, phone, budget] of [
+  [390, 844, true, 1350000],
+  [844, 390, true, 1350000],
+  [1440, 900, false, 5200000],
+  [1920, 1080, false, 5200000],
+]) {
+  const tiers = [0, 1, 2].map((tier) =>
+    pixelRatio(width, height, 3, phone, tier),
+  );
+  assert(tiers[0] < tiers[1] && tiers[1] < tiers[2] && tiers[2] <= 2);
+  assert(width * height * tiers[2] ** 2 <= budget + 1);
+  assert(pixelRatio(width, height, 1, phone, 2) <= 1);
+}

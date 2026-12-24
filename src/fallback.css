@@ -1,0 +1,69 @@
+.fallback-flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #stage[data-mode="flow"] .fallback-flow {
+    display: block;
+  }
+}
+
+.fallback-flow path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.fallback-flow__light {
+  stroke: #fafaf7;
+  stroke-width: 1;
+  opacity: 0.48;
+}
+
+.fallback-flow__dark {
+  stroke: #1e2226;
+  stroke-width: 0.7;
+  opacity: 0.25;
+}
+
+.fallback-flow__red {
+  stroke: #d62828;
+  stroke-width: 1.3;
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #stage[data-mode="flow"] .fallback-flow path {
+    stroke-dasharray: 160 35 55 50;
+    animation: fallback-flow-drift 5s linear infinite;
+  }
+
+  #stage[data-mode="flow"] .fallback-flow__dark path {
+    animation-duration: 7s;
+  }
+
+  #stage[data-mode="flow"] .fallback-flow__red {
+    animation-duration: 4s;
+  }
+}
+
+@keyframes fallback-flow-drift {
+  to {
+    stroke-dashoffset: -300;
+  }
+}
+
+@media (max-width: 600px) {
+  .fallback-flow__light {
+    opacity: 0.36;
+  }
+  .fallback-flow__dark {
+    opacity: 0.19;
+  }
+}

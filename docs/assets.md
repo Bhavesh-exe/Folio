@@ -1,5 +1,7 @@
 # Car review and credits
 
+## Original v02 archive
+
 The original Pit Wall car was modeled for this portfolio in Blender 5.3 with [car.py](../assets-source/car.py). The body, slicks, wheel assemblies, wings, suspension, lighting and review floor use procedural geometry and materials. No third-party assets were downloaded or incorporated. The [Poly Haven smooth concrete floor](https://polyhaven.com/a/smooth_concrete_floor) was considered and omitted to avoid a texture transfer. No external attribution or texture files are required for these scenes.
 
 | Editable source | Evaluated triangles | Car materials | Budget |
@@ -39,13 +41,42 @@ Both assets together use 873,940 bytes. The Three.js Meshopt decoder module meas
 
 Both loaded variants measured 2.147 × 1.067 × 5.1235 m in Three.js XYZ. Wheel roll uses local X, front steering uses Y. The loader check rotated each wheel 45° and each front steering pivot 30° with zero measured pivot drift. The Blender posters use the live camera parameters at the two reference aspect ratios. Browser lighting, poster alignment and network transfer still require browser review.
 
-From the root with npm dependencies installed and Blender 5.3 on PATH, rebuild the assets with these commands.
+## V03 hybrid
+
+Based on [2026 Formula 1 Car](https://sketchfab.com/3d-models/2026-formula-1-car-900b2d93db1b4fd7bfce436067e25287) by [Abu Saif](https://sketchfab.com/abuhossain844), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the supplied 2026_formula_1_car/license.txt and glTF metadata. Keep attribution with the model and renders. The footer and both compressed GLBs carry credit. The Cadillac was evaluated only. Both original downloads are excluded from Git and Vercel.
+
+The supplied body and aero surfaces were simplified, rescaled and repainted with a bisected red stripe and solid materials. Original v02 wheels and steering were adapted to a 3.03 m wheelbase. The two [desktop](../assets-source/pit-wall-v03-desktop.blend) and [phone](../assets-source/pit-wall-v03-phone.blend) scenes are self-contained. Review the [desktop](../public/frame.webp) and [phone](../public/phone.webp) posters.
+
+| Tier | Triangles | GLB bytes | Poster bytes | Meshes |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop | 44,982 | 836,488 | 56,358 | 20 |
+| Phone | 22,068 | 503,160 | 26,304 | 20 |
+
+## Current v04 high-detail hybrid
+
+Same source, credit and paint as v03. The user requested 60–80k triangles on desktop and about 40k on phones. Blender retains more original surface detail. Before Meshopt packing, normals are rounded to 1/4096 increments. Vertex positions are unchanged by compression.
+
+| Tier | Triangles | GLB bytes | Poster bytes | Meshes |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop | 69,512 | 1,013,448 | 127,298 | 20 |
+| Phone | 39,291 | 670,552 | 55,716 | 20 |
+
+To regenerate the editable scenes from the supplied local glTF and v02 files, run the following first. Skip this step when exporting the existing v04 scenes.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python assets-source/adapt-car.py -- desktop
+blender -b --factory-startup --python-exit-code 1 --python assets-source/adapt-car.py -- phone
+```
+
+From the root with npm dependencies installed and Blender 5.3 on PATH, rebuild the current v04 assets with these commands.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python scripts/export-car.py
 node scripts/compress-car.mjs
 npm run check:car
 blender -b --factory-startup --python-exit-code 1 --python scripts/posters.py
+bash scripts/social-card.sh
+npm run snapshot
 npm run typecheck
 npm run build
 npm test

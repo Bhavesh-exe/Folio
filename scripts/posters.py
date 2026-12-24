@@ -7,10 +7,10 @@ from mathutils import Vector
 root = Path(__file__).resolve().parents[1]
 assert bpy.app.background
 for tier, width, height, filename in [
-    ("phone", 780, 1688, "phone"),
-    ("desktop", 1800, 1125, "frame"),
+    ("phone", 975, 2110, "phone"),
+    ("desktop", 2400, 1500, "frame"),
 ]:
-    bpy.ops.wm.open_mainfile(filepath=str(root / "assets-source" / f"pit-wall-v02-{tier}.blend"))
+    bpy.ops.wm.open_mainfile(filepath=str(root / "assets-source" / f"pit-wall-v04-{tier}.blend"))
     scene = bpy.context.scene
     camera = scene.camera
     distance = max(6.6, (10.3 if tier == "phone" else 12.2) * height / width)
@@ -28,5 +28,5 @@ for tier, width, height, filename in [
     scene.render.resolution_y = height
     scene.render.filepath = str(root / "public" / (filename + ".webp"))
     scene.render.image_settings.file_format = "WEBP"
-    scene.render.image_settings.quality = 90
+    scene.render.image_settings.quality = 94
     bpy.ops.render.render(write_still=True)

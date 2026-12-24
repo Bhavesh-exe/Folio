@@ -7,7 +7,7 @@ out = root / "assets-source" / "exports"
 out.mkdir(exist_ok=True)
 assert bpy.app.background
 for tier in ("desktop", "phone"):
-    bpy.ops.wm.open_mainfile(filepath=str(root / "assets-source" / f"pit-wall-v02-{tier}.blend"))
+    bpy.ops.wm.open_mainfile(filepath=str(root / "assets-source" / f"pit-wall-v04-{tier}.blend"))
     collection = bpy.data.collections["Pit Wall | " + tier]
     groups = {}
     for obj in collection.objects:

@@ -19,8 +19,15 @@ cat <<'SVG'
 <g font-family="Liberation Sans, sans-serif" fill="#1e2226">
   <text x="114" y="65" font-weight="700" font-size="30">The Pit Wall</text>
   <text x="1144" text-anchor="end" y="65" font-size="30">Machine learning</text>
-  <text x="46" y="229" font-size="159" letter-spacing="-8" font-weight="700">BHAVESH SONI</text>
-</g>
+  </g>
+SVG
+node --input-type=module <<'JS'
+import {wordmark} from './src/wordmark.ts';
+for(const [name,x] of [['Bhavesh',55],['Soni',830]]) {
+  console.log(wordmark(name).replace('<svg ', '<svg x="'+x+'" y="91" width="'+(x===55?742:320)+'" height="149" '));
+}
+JS
+cat <<'SVG'
 </svg>
 SVG
 } | rsvg-convert -o public/social.png

@@ -22,13 +22,12 @@
   <header>
     <a class="brand" href="#top"><i aria-hidden="true"></i>The Pit Wall</a>
     <nav aria-label="Main">{{workLink}}<a href="#about">About</a><a href="{{github}}">GitHub <span aria-hidden="true">↗</span></a>
-      <button id="motion" hidden aria-pressed="false">Motion <i></i></button>
     </nav>
   </header>
   <main>
-    <div id="stage" aria-hidden="true"><div id="poster"></div></div>
+    <div id="stage" data-mode="flow" aria-hidden="true"><div id="poster"></div>{{fallback}}</div>
     <section id="hero">
-      <h1>{{name}}</h1>
+      <h1><span>{{name}}</span>{{wordmark}}</h1>
       <div class="intro">
         <div><small>AI &amp; machine learning</small><p>{{headline}}</p></div>
         <a href="#{{target}}"><span aria-hidden="true">↓</span>{{action}}</a>
@@ -77,6 +76,7 @@
     <h2 id="contact-heading">Contact</h2>
     <a class="profile" href="{{github}}">GitHub <span aria-hidden="true">↗</span></a>
     <a class="back" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    <p class="model-credit">Car adapted from <a href="https://sketchfab.com/3d-models/2026-formula-1-car-900b2d93db1b4fd7bfce436067e25287">2026 Formula 1 Car</a> by <a href="https://sketchfab.com/abuhossain844">Abu Saif</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Adaptations include mesh simplification, new paint and a rig.</p>
   </footer>
 </body>
 </html>

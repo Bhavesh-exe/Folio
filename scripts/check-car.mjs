@@ -149,6 +149,8 @@ for (const path of paths) {
       warmParseMs,
       ...inspect(gltf),
     };
+    const limit = path.endsWith("car-phone.glb") ? 40000 : 80000;
+    if (report.triangles >= limit) report.errors.push("Triangle budget exceeded");
     if (report.errors.length) failed = true;
     console.log(JSON.stringify(report));
   } catch (error) {

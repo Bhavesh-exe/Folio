@@ -101,7 +101,7 @@ test("deep links and browser back retain native navigation", async ({
   await expect(article).toBeInViewport();
 });
 
-test("reduced motion starts disabled and the toggle remains available", async ({
+test("reduced motion keeps the still view and content readable", async ({
   browser,
 }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -111,24 +111,12 @@ test("reduced motion starts disabled and the toggle remains available", async ({
     if (request.url().endsWith(".glb")) models.push(request.url());
   });
   await page.goto(fixtures(1));
-  const toggle = page.locator("#motion");
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#stage")).toHaveAttribute("data-mode", "still");
+  await expect(page.locator("#motion")).toHaveCount(0);
   expect(models).toEqual([]);
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(page.locator("#work article")).toBeVisible();
   await context.close();
-});
-
-test("motion can be switched off while content stays readable", async ({
-  page,
-}) => {
-  await page.goto(fixtures(1));
-  const toggle = page.locator("#motion");
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("canvas")).toHaveCount(0);
-  await expect(page.locator("#work article")).toBeVisible();
 });
 
 for (const viewport of [
@@ -160,7 +148,7 @@ test("enhanced view creates a canvas when WebGL is available", async ({
     return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
   });
   test.skip(!supported, "This browser cannot create a WebGL context");
-  await expect(page.locator("#motion")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#stage")).toHaveAttribute("data-mode", "scene");
   await expect(page.locator("canvas").first()).toBeVisible();
   await expect(page.locator("#work article")).toBeVisible();
 });
@@ -169,9 +157,7 @@ for (const [width, height, tier] of [
   [390, 844, "phone"],
   [1440, 900, "desktop"],
 ] as const) {
-  test(`loads only the ${tier} car across resize and motion toggles`, async ({
-    page,
-  }) => {
+  test(`loads only the ${tier} car across resize`, async ({ page }) => {
     const models: string[] = [];
     page.on("request", (request) => {
       const path = new URL(request.url()).pathname;
@@ -181,9 +167,6 @@ for (const [width, height, tier] of [
     await page.goto(production);
     await expect(page.locator("canvas")).toBeVisible();
     await page.setViewportSize({ width: height, height: width });
-    await page.locator("#motion").click();
-    await expect(page.locator("canvas")).toHaveCount(0);
-    await page.locator("#motion").click();
     await expect(page.locator("canvas")).toBeVisible();
     expect(models).toEqual([`/car-${tier}.glb`]);
   });
@@ -194,10 +177,7 @@ test("failed car download retains the poster and navigation", async ({
 }) => {
   await page.route("**/*.glb", (route) => route.abort());
   await page.goto(production);
-  await expect(page.locator("#motion")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await expect(page.locator("#stage")).toHaveAttribute("data-mode", "flow");
   await expect(page.locator("#poster")).toBeVisible();
   await page.locator('header a[href="#about"]').click();
   await expect(page.locator("#about")).toBeInViewport();

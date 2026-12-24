@@ -12,7 +12,7 @@ Read this file and [docs/status.md](docs/status.md). Read the relevant documents
 
 Build an original Formula-inspired ML portfolio for Bhavesh Soni, B.Tech CSE student at Poornima College of Engineering, Jaipur. A recruiter should immediately see the name, field, GitHub and direct access to finished work when available. Keep missing links and unapproved drafts out of the published site. Bhavesh approved SessionShift, ReCut and Aftermath as Planned with illustrative interactions. Omit project links and results until verified. Every claim needs evidence. No real team, driver, logo, replica car or livery.
 
-Use Vite, strict TypeScript, static semantic HTML, modern CSS, Three.js and GSAP ScrollTrigger. Prefer plain modules. Demos are independent applications. Keep essential content usable without JavaScript, WebGL and animation. Native scroll, accessible controls, reduced motion and an explicit motion toggle are mandatory.
+Use Vite, strict TypeScript, static semantic HTML, modern CSS, Three.js and GSAP ScrollTrigger. Prefer plain modules. Demos are independent applications. Keep essential content usable without JavaScript, WebGL and animation. Use native scroll and accessible controls. Start motion automatically without a site toggle and respect the system reduced-motion preference.
 
 Visual identity: bright concrete #C9CCC8, asphalt #1E2226, warm white #FAFAF7, red #D62828, yellow #F2C200 (dark text on yellow). Saira display and Atkinson Hyperlegible body, subject to license and font-file checks. Carry one red line from airflow to track to contact underline. No fake telemetry, skill meters, glass panels, purple gradients, startup copy, mandatory intro, scroll hijacking or custom cursor.
 
@@ -21,3 +21,7 @@ Visual identity: bright concrete #C9CCC8, asphalt #1E2226, warm white #FAFAF7, r
 Use [architecture](docs/architecture.md), [design](docs/design.md), [content](docs/content.md) and [quality](docs/quality.md) as implementation references. Keep design proposals distinct from accepted decisions. Add only dependencies required by the stage. Pin the resolved dependency graph. Keep asset sources, drafts, evidence and planning material outside production output. Never expose credentials or silently substitute recorded demo results.
 
 The storyboard, grey-box motion and car model each require user approval before the subsequent stage, as specified in the build guide. Deployment, purchases and DNS changes require explicit authorization. Use local previews during development.
+
+Act as the lead architect and orchestrator. Use GPT-6.1 Terra subagents for routine implementation, testing, documentation and independent coding tasks.
+
+Handle architectural decisions, complex debugging, integration and final code reviews yourself. Assign each subagent clear responsibilities and prevent conflicting file edits. Escalate difficult implementation tasks to GPT-6.2 Sol or astra6.3 or terra 6.1 or any other model when needed.

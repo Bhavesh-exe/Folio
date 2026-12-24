@@ -19,7 +19,11 @@ for (const count of [null, 0, 1, 3, 6]) {
   const target = count !== 0 ? "work" : "about";
   assert.match(html, new RegExp('<a class="skip" href="#' + target + '">'));
   assert.match(html, new RegExp('<section id="' + target + '" tabindex="-1"'));
-  assert.match(html, /<h1>Bhavesh Soni<\/h1>/);
+  assert.match(
+    html,
+    /class="model-credit".*Abu Saif.*creativecommons.org\/licenses\/by\/4.0/,
+  );
+  assert.match(html, /<h1><span>Bhavesh Soni<\/span><svg/);
   assert.match(html, /Box, box. I've got an idea/);
   assert.match(html, /Got a seat open for an AI intern/);
   if (count === null) {

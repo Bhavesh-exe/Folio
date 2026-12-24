@@ -4,7 +4,7 @@ Targets are from the brief. Measurements are pending until working code exists.
 
 | Budget | Target | Evidence |
 | --- | --- | --- |
-| Desktop/mobile car | <60k / <30k evaluated drawn triangles | Blender evaluated counts and loader check |
+| Desktop/mobile car | 60–80k / up to 40k evaluated drawn triangles | Blender evaluated counts and loader check |
 | Combined shipped 3D files | <2 MB | Actual GLB and texture byte totals |
 | Initial JS before 3D | ≤100 KB gzip | Build size and waterfall |
 | Mobile poster | ≤180 KB | File bytes |
@@ -18,7 +18,7 @@ Track decoder bytes separately; only one GLB variant per visit. Check memory and
 
 - Clean install, strict typecheck, content validation, test runner, production build and asset budget checks.
 - 320px, 390×844, 768×1024, 1440×900, landscape and 200% zoom. Check name, typography, poster alignment, touch, contrast, focus, headings and sticky overlap.
-- Keyboard, no JS, unavailable WebGL, failed GLB, reduced motion, motion toggle, slow network, background/resume, context loss.
+- Keyboard, no JS, unavailable WebGL, failed GLB, reduced motion, automatic mobile motion, animated fallback, slow network, background/resume, context loss.
 - Fast scroll, reverse, refresh at anchors, direct project links, Back navigation, different content counts and depth switch focus/position.
 - Check the default three clearly labeled planned projects, zero-project output, and private-fixture exclusion from HTML, JS, source maps, metadata and sitemap. Verify plans have no project links or results and interactions are illustrative.
 - Test every visible link and claim; automated accessibility checks plus manual inspection. Browser emulation is not proof of physical phone performance.

@@ -72,6 +72,24 @@ Build, typecheck, markup, lap, car, transfer budget, release, mixed-record valid
 
 The 3D view now eases toward native scroll over successive frames. Project joins share a continuous speed, the track grain uses filtered mipmaps and in-page navigation scrolls smoothly when motion is enabled. Regenerated standalone previews. Typecheck, build, markup, budgets, release and lap checks passed, including simulated 30, 60 and 120 Hz easing, reversal and settling. Playwright could not start the preview server (localhost EPERM). Real frame pacing and perceived smoothness still need device review.
 
+## Supplied car update · 2026-12-24
+
+Bhavesh requested an optimized adaptation. Local v03 uses Abu Saif’s generic body with the original running gear, a new paint scheme and no image textures. The Cadillac was excluded. Both source downloads and v02 scenes are unchanged. Keep the [asset credit and rebuild notes](assets.md#current-v03-hybrid). New styling awaits visual feedback.
+
+Both variants passed loader, pivot and triangle gates. Combined size rose from 873,940 to 1,339,648 bytes, still below the 2 MB limit. Inspected Blender renders and the new social image. Camera, smoothing, build, typecheck, static accessibility, transfer, release and snapshot checks passed. Playwright could not start the server. Confirm real phone frame pacing and live shading before release.
+
+## V04 detail and circuit · 2026-12-24
+
+Bhavesh raised the requested car budgets to 60–80k desktop and about 40k mobile. [New exports](assets.md#current-v04-high-detail-hybrid) measure 69,512 and 39,291 triangles. Phone resolution can reach 2× under a 1.35 MP cap and falls back through adaptive tiers. Phone landscape starts use the lighter mesh on coarse pointers. Rebuilt both posters, standalone snapshots and the social image with custom slanted lettering. Desktop R mode adds a reflection pass with irregular puddles. Grid and track details share one vertex-colored mesh.
+
+Verified the rendered social image and top-down geometry projection. The wet shader compiled and linked offline. Build, typecheck, lap, camera, car, transfer, release, markup and reflection disposal checks passed. Combined assets are 1,684,000 bytes. Vite warns about the deferred scene chunk. Playwright discovered 32 tests but the local server was denied permission to listen. Live wet appearance, phone layout, sharpness and real FPS remain unverified.
+
+## Automatic mobile motion and name
+
+Per Bhavesh’s request, removed the page motion toggle. The mobile camera arcs gently around the car and blends into the lap on scroll. Lightweight SVG airflow runs while loading, with data saver, or when WebGL fails. OS reduced motion selects a still poster. The name pairs bold upright and italic outlines with a red dot. Regenerate with scripts/wordmark.py using fontTools and local Liberation fonts, then run bash scripts/social-card.sh. The OFL is in public/fonts/liberation-OFL.txt.
+
+Reviewed the social render. The build, typecheck, accessibility, camera, preference, budget and release checks passed. Local ports remain blocked with EPERM, so phone playback still needs direct review.
+
 ## Next session
 
 Wait for explicit preview authorization before any deployment. Review a fresh phone recording if provided. Collect outstanding device and browser results, verify a clean install and confirm domain ownership before production. Return to Prompt 06 for finished projects with evidence.

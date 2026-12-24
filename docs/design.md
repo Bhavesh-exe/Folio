@@ -23,7 +23,7 @@ Use only calibration marks that communicate a real coordinate, position or contr
 
 ## Copy and layout at first paint
 
-Header: **The Pit Wall** (home), **Work** (when projects exist), **About**, **GitHub**, **Motion on/off** (when enhanced motion is available).
+Header: **The Pit Wall** (home), **Work** (when projects exist), **About**, **GitHub**.
 
 H1: **Bhavesh Soni**. Supporting tagline: **Box, box. I've got an idea** Primary link: **View work** when available, otherwise **About me**. GitHub is always visible. Avoid invented racing metrics.
 
@@ -66,3 +66,7 @@ From first paint, identify Bhavesh Soni and ML, locate GitHub, and identify the 
 ## Review
 
 Design Taste suggested the library composition: name and browse action beside one dominant subject, then vary scale in the collection. Retain the user's stipulated fonts, palette and section sequence. The storyboard and camera values above are an original proposal, not verified screenshots. Inspect real layout, peer references where useful and framing during the next stage. Grey-box motion approval pending.
+
+## Current hero and circuit
+
+The name uses outlined Liberation Sans Bold and Liberation Serif Italic with a signal-red dot in src/wordmark.ts, on two lines for portrait phones. A text span supplies the heading to assistive technology. The circuit adds grid boxes, a checker stripe, braking references, alternating kerbs and concrete barriers. R adds a single low-resolution reflected view distorted by world-space surface noise on full-tier desktops. Turning it off disposes the reflection target.

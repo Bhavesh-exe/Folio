@@ -1,3 +1,5 @@
+import { fallbackFlow } from "./src/fallback.ts";
+import { wordmark } from "./src/wordmark.ts";
 import { existsSync } from "node:fs";
 import { defineConfig } from "vite";
 import {
@@ -67,6 +69,8 @@ export default defineConfig({
           const hasWork = projects.length > 0;
           const values: Record<string, string> = {
             ...profile,
+            fallback: fallbackFlow(),
+            wordmark: profile.name.split(" ").map(wordmark).join(""),
             discovery:
               origin && !context.server
                 ? `<link rel="canonical" href="${origin}/">

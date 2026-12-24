@@ -4,3 +4,8 @@ test-results/
 playwright-report/
 .env*
 .preview/
+
+/2026_formula_1_car/
+/2026_cadillac_mac-26.glb
+
+/docs

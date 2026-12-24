@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const production = "http://127.0.0.1:4173/";
 
-test("data saver keeps the poster and does not request a car after load", async ({
+test("data saver uses animated fallback without requesting a car", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -17,10 +17,7 @@ test("data saver keeps the poster and does not request a car after load", async 
       models.push(request.url());
   });
   await page.goto(production, { waitUntil: "load" });
-  await expect(page.locator("#motion")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await expect(page.locator("#stage")).toHaveAttribute("data-mode", "flow");
   await expect(page.locator("#poster")).toBeVisible();
   await expect(page.locator("#stage canvas")).toHaveCount(0);
   // Observe beyond the load event, when deferred scene imports would otherwise start.
@@ -53,10 +50,7 @@ test("unavailable WebGL retains the poster without requesting a car", async ({
       models.push(request.url());
   });
   await page.goto(production, { waitUntil: "load" });
-  await expect(page.locator("#motion")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await expect(page.locator("#stage")).toHaveAttribute("data-mode", "flow");
   await expect(page.locator("#poster")).toBeVisible();
   await expect(page.locator("#stage canvas")).toHaveCount(0);
   expect(models).toEqual([]);
@@ -82,10 +76,7 @@ test("a real WebGL context loss restores the poster", async ({ page }) => {
   expect(loss).toBe(true);
   await expect(canvas).toHaveCount(0);
   await expect(page.locator("#poster")).toBeVisible();
-  await expect(page.locator("#motion")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await expect(page.locator("#stage")).toHaveAttribute("data-mode", "flow");
   await expect(page.locator('header a[href="#about"]')).toBeVisible();
 });
 
@@ -145,4 +136,26 @@ test("desktop R toggles the surface at the hero and ignores typing, modifiers an
   }
   await page.keyboard.press("r");
   await expect(canvas).toHaveAttribute("data-surface", "dry");
+});
+
+test("mobile data saver uses the animated fallback without downloading a model", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { saveData: true },
+    });
+  });
+  const models: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.endsWith(".glb"))
+      models.push(request.url());
+  });
+  await page.goto(production);
+  await expect(page.locator("#stage")).toHaveAttribute("data-mode", "flow");
+  await expect(page.locator("#stage canvas")).toHaveCount(0);
+  await page.waitForTimeout(500);
+  expect(models).toEqual([]);
 });

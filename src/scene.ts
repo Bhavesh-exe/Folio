@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { airflow } from "./airflow";
 import { circuit } from "./circuit";
-import { FrameQuality } from "./quality";
+import { FrameQuality, pixelRatio } from "./quality";
 import { tunnel } from "./tunnel";
 import { frame, progressAt, smoothScroll } from "./lap";
 
@@ -29,10 +29,11 @@ function box(
   return mesh;
 }
 
-// Keep one model choice across resizes and motion toggles.
-const carUrl = matchMedia("(max-width:760px)").matches
-  ? "/car-phone.glb"
-  : "/car-desktop.glb";
+// Keep one model choice across resizes and preference changes.
+const phone = matchMedia(
+  "(max-width:760px), (pointer:coarse) and (max-height:760px)",
+).matches;
+const carUrl = phone ? "/car-phone.glb" : "/car-desktop.glb";
 let modelBytes: Promise<ArrayBuffer> | undefined;
 
 export async function loadCar() {
@@ -100,7 +101,8 @@ export function mount(
   scene.add(car, new T.HemisphereLight(0xffffff, 0xdde1e5, 1.95));
   const sun = new T.DirectionalLight(0xfffdfa, 2.05);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  const shadowSize = phone ? 768 : 1024;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
   sun.shadow.normalBias = 0.012;
   scene.add(sun, sun.target);
@@ -162,6 +164,7 @@ export function mount(
       event.metaKey ||
       event.shiftKey ||
       event.key.toLowerCase() !== "r" ||
+      phone ||
       quality.tier < 2 ||
       narrow.matches ||
       (target instanceof HTMLElement &&
@@ -175,19 +178,21 @@ export function mount(
   function resolution() {
     if (quality.tier < 2 || narrow.matches) setWet(false);
     const tier = quality.tier;
-    const cap = narrow.matches ? [0.8, 1, 1.35][tier] : [0.85, 1.2, 1.6][tier];
-    flow.density(narrow.matches ? [8, 16, 32][tier] : [24, 48, 96][tier]);
+    const mobile = phone || narrow.matches;
+    flow.density(mobile ? [8, 16, 32][tier] : [24, 48, 96][tier]);
     renderer.setDrawingBufferSize(
       width,
       height,
-      Math.min(devicePixelRatio, cap),
+      pixelRatio(width, height, devicePixelRatio, mobile, tier),
     );
   }
+  let density = 0;
   function measure() {
     if (closed) return;
     const w = stage.clientWidth,
       h = stage.clientHeight;
-    if (w !== width || h !== height) {
+    if (w !== width || h !== height || density !== devicePixelRatio) {
+      density = devicePixelRatio;
       width = w;
       height = h;
       resolution();
@@ -206,6 +211,9 @@ export function mount(
     ];
     invalidate();
   }
+  const up = new T.Vector3(0, 1, 0),
+    focus = new T.Vector3();
+  let orbiting = false;
   function pose(y: number) {
     const mobile = narrow.matches;
     const transition = T.MathUtils.smoothstep(
@@ -222,10 +230,10 @@ export function mount(
     const ahead = curve.getPointAt(progress + 0.006);
     car.position.copy(point);
     car.lookAt(ahead);
-    // Sample direction change over the 3.28 m wheelbase. Absolute distance
+    // Sample direction change over the 3.03 m wheelbase. Absolute distance
     // keeps the wheels in phase when jumping to anchors or scrolling back.
     const heading = curve.getTangentAt(progress);
-    const next = curve.getTangentAt(progress + 3.28 / length);
+    const next = curve.getTangentAt(progress + 3.03 / length);
     const turn = Math.atan2(
       heading.z * next.x - heading.x * next.z,
       heading.dot(next),
@@ -236,10 +244,18 @@ export function mount(
     sun.position.copy(point).add(new T.Vector3(-4, 9, 6));
     sun.target.position.copy(point);
     frame(camera, point, ahead, width, height, transition, articles.length > 0);
+    // A slow change of viewing angle makes the stationary tunnel study
+    // legible on touch screens. Fade it out before the lap begins.
+    orbiting = (mobile || phone) && transition < 1;
+    if (orbiting) {
+      const angle = 0.115 * Math.sin(age * 0.62) * (1 - transition);
+      camera.position.sub(point).applyAxisAngle(up, angle).add(point);
+      camera.lookAt(focus.copy(point).lerp(ahead, transition).setY(0.52));
+    }
     intensity = 1 - T.MathUtils.smoothstep(progress * length, 1, 8);
     flow.lines.visible = intensity > 0;
     stage.style.setProperty("--reveal", String(transition));
-    renderer.shadowMap.needsUpdate = true;
+    if (dirty || y !== visualY) renderer.shadowMap.needsUpdate = true;
   }
 
   function stop() {
@@ -278,7 +294,7 @@ export function mount(
         visualY === undefined || Math.abs(target - visualY) > height
           ? target
           : smoothScroll(visualY, target, previous ? delta : 1000 / 60);
-      if (dirty || nextY !== visualY) pose(nextY);
+      if (dirty || nextY !== visualY || orbiting) pose(nextY);
       visualY = nextY;
       dirty = false;
       const dt = Math.min(delta, 80) / 1000;
@@ -288,8 +304,11 @@ export function mount(
       studio.lift(opacity);
       renderer.render(scene, camera);
       if (renderer.getContext().isContextLost()) return onLoss();
-      if (!canvas.parentNode) stage.append(canvas);
-      if (intensity > 0 || visualY !== target) {
+      if (!canvas.parentNode) {
+        stage.append(canvas);
+        stage.dataset.mode = "scene";
+      }
+      if (intensity > 0 || orbiting || visualY !== target) {
         previous = now;
         pending = requestAnimationFrame(render);
       } else stop();

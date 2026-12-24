@@ -1,5 +1,4 @@
-// Run the actual entry module against a minimal browser surface. An opted-out
-// page must stop before creating a canvas or importing any scene code.
+// Exercise the actual entry module without WebGL, model downloads, or a browser.
 import assert from "node:assert/strict";
 globalThis.window = new EventTarget();
 globalThis.location = { hash: "" };
@@ -16,12 +15,7 @@ try {
     location.hash = hash;
     globalThis.innerHeight = 844;
     let top = 0;
-    const motion = {
-      hidden: true,
-      setAttribute(key, value) {
-        this[key] = value;
-      },
-    };
+    const stage = { dataset: { mode: "still" } };
     let canvases = 0,
       requests = 0;
     globalThis.document = Object.assign(new EventTarget(), {
@@ -29,7 +23,7 @@ try {
       querySelector(selector) {
         if (selector === "#about")
           return { getBoundingClientRect: () => ({ top }) };
-        return selector === "#motion" ? motion : null;
+        return selector === "#stage" ? stage : null;
       },
       createElement() {
         canvases++;
@@ -60,14 +54,13 @@ try {
       window.dispatchEvent(new Event("scroll"));
       window.dispatchEvent(new Event("scroll"));
     }
-    assert.equal(motion["aria-pressed"], "false");
-    assert.equal(motion.hidden, false);
-    assert.equal(canvases, Number(noGL));
+    assert.equal(stage.dataset.mode, reduce ? "still" : "flow");
+    assert.equal(canvases, Number(!reduce && !saveData && noGL));
     assert.equal(requests, 0);
   }
 } finally {
   if (original) Object.defineProperty(globalThis, "navigator", original);
 }
 console.log(
-  "Motion, data saver and unavailable WebGL paths made zero fetches.",
+  "Reduced motion stays still; data saver and unavailable WebGL use the fallback without fetching models.",
 );

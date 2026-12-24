@@ -73,3 +73,23 @@ export class FrameQuality {
     return "keep";
   }
 }
+
+// Bound fill cost separately from geometry. A tall 3x phone shouldn't
+// rasterize nine times its CSS area or load a desktop mesh on rotation.
+export function pixelRatio(
+  width: number,
+  height: number,
+  dpr: number,
+  phone: boolean,
+  tier: 0 | 1 | 2,
+) {
+  const ceiling = phone ? [0.95, 1.35, 2][tier] : [1, 1.45, 2][tier];
+  const pixels = phone
+    ? [450000, 800000, 1350000][tier]
+    : [1900000, 3200000, 5200000][tier];
+  return Math.min(
+    dpr,
+    ceiling,
+    Math.sqrt(pixels / Math.max(1, width * height)),
+  );
+}

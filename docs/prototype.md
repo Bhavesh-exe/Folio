@@ -1,6 +1,6 @@
 # Local lap review
 
-The stage 04 preview uses the approved v02 car. Fixture projects are synthetic and excluded from the production site.
+Current snapshots use the v04 hybrid car. Older camera projections use v02. Fixture projects are synthetic and excluded from the production site.
 
 ## Start locally
 

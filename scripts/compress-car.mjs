@@ -31,7 +31,16 @@ function pack(json, binary) {
 function compress(file) {
   const end = 20 + file.readUInt32LE(12);
   const json = JSON.parse(file.toString("utf8", 20, end));
+  json.asset.copyright =
+    "Adapted from 2026 Formula 1 Car by Abu Saif (https://sketchfab.com/abuhossain844), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — https://sketchfab.com/3d-models/2026-formula-1-car-900b2d93db1b4fd7bfce436067e25287 — simplified mesh, new paint, wheels and rig";
   assert.equal(json.buffers.length, 1);
+  // Drop sub-visible normal precision before lossless packing. Vertex
+  // positions stay untouched, including wheel pivots and the paint seam.
+  const normals = new Set(
+    json.meshes.flatMap((mesh) =>
+      mesh.primitives.map((primitive) => primitive.attributes.NORMAL),
+    ),
+  );
   const chunks = [];
   let offset = 0;
   for (const [index, view] of json.bufferViews.entries()) {
@@ -43,6 +52,12 @@ function compress(file) {
     const mode = view.target === 34963 ? "INDICES" : "ATTRIBUTES";
     const start = end + 8 + (view.byteOffset ?? 0);
     const input = file.subarray(start, start + view.byteLength);
+    if (normals.has(json.accessors.indexOf(accessors[0]))) {
+      assert.equal(accessors[0].componentType, 5126);
+      for (let i = 0; i < input.length; i += 4) {
+        input.writeFloatLE(Math.round(input.readFloatLE(i) * 4096) / 4096, i);
+      }
+    }
     const bytes = MeshoptEncoder.encodeGltfBuffer(
       input,
       count,

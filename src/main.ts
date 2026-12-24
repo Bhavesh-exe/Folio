@@ -1,4 +1,3 @@
-const motion = document.querySelector<HTMLButtonElement>("#motion")!;
 const preference = matchMedia("(prefers-reduced-motion: reduce)");
 const stage = document.querySelector<HTMLElement>("#stage")!;
 const work = document.querySelector<HTMLElement>("#work");
@@ -9,7 +8,7 @@ async function setMotion(enabled: boolean) {
   const request = ++generation;
   dispose?.();
   dispose = undefined;
-  motion.setAttribute("aria-pressed", String(enabled));
+  stage.dataset.mode = preference.matches ? "still" : "flow";
   if (!enabled) return;
   try {
     const canvas = document.createElement("canvas");
@@ -22,7 +21,7 @@ async function setMotion(enabled: boolean) {
     if (request !== generation) return disposeMeshes(car);
     dispose = mount(stage, canvas, car, () => setMotion(false));
   } catch (error) {
-    console.warn("Using the static view", error);
+    console.warn("Using the lightweight view", error);
     if (request === generation) void setMotion(false);
   }
 }
@@ -32,27 +31,16 @@ const connection = (
     connection?: EventTarget & { saveData?: boolean };
   }
 ).connection;
-let requested: boolean | undefined;
+let ready = false;
 function applyPreference() {
-  const enabled = requested ?? (!preference.matches && !connection?.saveData);
-  void setMotion(enabled);
+  if (ready) void setMotion(!preference.matches && !connection?.saveData);
 }
-function preferenceChanged() {
-  // An explicit stop persists when a system preference is later relaxed.
-  if (requested) requested = undefined;
-  applyPreference();
-}
-motion.hidden = false;
-motion.onclick = () => {
-  requested = motion.getAttribute("aria-pressed") !== "true";
-  applyPreference();
-};
-preference.addEventListener("change", preferenceChanged);
+preference.addEventListener("change", applyPreference);
 let saveData = connection?.saveData;
 connection?.addEventListener?.("change", () => {
   if (connection.saveData === saveData) return;
   saveData = connection.saveData;
-  preferenceChanged();
+  applyPreference();
 });
 // Let the poster and HTML paint before requesting the optional scene.
 function afterLoad() {
@@ -68,7 +56,8 @@ function afterLoad() {
       return;
     document.removeEventListener("visibilitychange", startWhenVisible);
     window.removeEventListener("scroll", startWhenVisible);
-    if (requested === undefined) applyPreference();
+    ready = true;
+    applyPreference();
   }
   document.addEventListener("visibilitychange", startWhenVisible);
   if (reading)
