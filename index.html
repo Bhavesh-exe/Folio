@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{name}} — The Pit Wall</title>
+  <meta name="description" content="{{description}}">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{name}} — The Pit Wall">
+  <meta property="og:description" content="{{description}}">
+  {{discovery}}
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bhavesh Soni’s white race car in a wind tunnel">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body id="top">
+  {{skip}}
+  <header>
+    <a class="brand" href="#top"><i aria-hidden="true"></i>The Pit Wall</a>
+    <nav aria-label="Main">{{workLink}}<a href="#about">About</a><a href="{{github}}">GitHub <span aria-hidden="true">↗</span></a>
+      <button id="motion" hidden aria-pressed="false">Motion <i></i></button>
+    </nav>
+  </header>
+  <main>
+    <div id="stage" aria-hidden="true"><div id="poster"></div></div>
+    <section id="hero">
+      <h1>{{name}}</h1>
+      <div class="intro">
+        <div><small>AI &amp; machine learning</small><p>{{headline}}</p></div>
+        <a href="#{{target}}"><span aria-hidden="true">↓</span>{{action}}</a>
+      </div>
+    </section>
+    {{work}}
+    <section id="about" tabindex="-1" aria-labelledby="about-heading">
+      <div class="bio">
+        <h2 id="about-heading">About</h2>
+        <p>Most people watch the car. I watch the pit wall.</p>
+        <p>That's where someone takes a mess of tyre wear, weather and lap times, and has a few seconds to say "box now".</p>
+        <p>I'm {{name}}, and I want to build AI for moments like that: software that cuts through the noise and helps someone make the next move. I'm in my 3rd year of B.Tech in Computer Science in Jaipur and learning the way I like best, by building things, breaking them and working out why.</p>
+        <p>I'm not a finished car yet, but I'm quick to upgrade. <strong>Got a seat open for an AI intern?</strong></p>
+      </div>
+      <figure>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" role="img"
+             aria-label="Two paths through a right turn. The dashed line reaches the inside edge earlier than the solid red line.">
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0V20" fill="none" stroke="#d8dcd7" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <path fill="url(#grid)" d="M0 0H520V310H0Z"/>
+          <g fill="none" stroke="#7c8582" stroke-width="1.5">
+            <path fill="#e9ebe6" d="M70 310V235A215 215 0 0 1 285 20H520V115H285A120 120 0 0 0 165 235V310"/>
+            <path stroke="#a4aba6" stroke-width="6" stroke-dasharray="9 6" d="M169 235A116 116 0 0 1 285 119"/>
+            <path stroke="#1e2226" stroke-width="3.5" stroke-dasharray="10 7" d="M88 310C88 276 144 237 174 178S240 35 437 35H520"/>
+            <path stroke="#d62828" stroke-width="4" d="M88 310C88 214 118 171 239 119S404 56 520 56"/>
+            <path stroke="#1e2226" d="M174 178L216 239H245M239 119L305 177H334"/>
+            <path stroke="#1e2226" stroke-width="2.5" d="M43 292V234M34 244L43 234L52 244M433 87H491M481 78L491 87L481 96"/>
+          </g>
+          <g stroke="#fafaf7" stroke-width="3">
+            <circle cx="174" cy="178" r="7" fill="#1e2226"/>
+            <circle cx="239" cy="119" r="7" fill="#d62828"/>
+          </g>
+          <g fill="#1e2226" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="24" font-weight="600">
+            <text x="256" y="247">Early apex</text>
+            <text x="345" y="185">Late apex</text>
+          </g>
+        </svg>
+        <figcaption>Two ways through the same corner. The apex is where the car comes closest to the inside edge.</figcaption>
+      </figure>
+    </section>
+  </main>
+  <footer id="contact" aria-labelledby="contact-heading">
+    <h2 id="contact-heading">Contact</h2>
+    <a class="profile" href="{{github}}">GitHub <span aria-hidden="true">↗</span></a>
+    <a class="back" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+</body>
+</html>

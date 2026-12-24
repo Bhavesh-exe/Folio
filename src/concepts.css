@@ -1,0 +1,76 @@
+.project-concept {
+  margin: 1.5rem 0;
+  max-width: 560px;
+  color: #1e2226;
+}
+.project-concept__drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #f3f3ef;
+  border: 1px solid #b8bcb8;
+}
+.project-concept__drawing text {
+  fill: #1e2226;
+  font-family: "Atkinson Hyperlegible Next", Arial, sans-serif;
+  font-size: 16px;
+}
+.project-concept__drawing .concept-small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.project-concept__drawing .concept-line {
+  fill: none;
+  stroke: #d62828;
+  stroke-width: 2;
+}
+.project-concept__drawing .concept-line-muted {
+  stroke: #838984;
+  stroke-dasharray: 4 4;
+}
+.project-concept__drawing .concept-node {
+  fill: #d62828;
+}
+.project-concept__drawing .concept-node-muted {
+  fill: #838984;
+}
+.project-concept__drawing .concept-box,
+.project-concept__drawing .concept-segment {
+  fill: #fafaf7;
+  stroke: #777f79;
+  stroke-width: 1;
+}
+.project-concept__drawing .concept-segment-alt {
+  fill: #f2c200;
+}
+.project-concept__caption {
+  display: block;
+  margin-top: 0.55rem;
+  font-size: 0.8rem;
+}
+.project-concept__details {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.project-concept__details summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: #d62828;
+  text-underline-offset: 0.2em;
+}
+.project-concept__details summary:focus-visible {
+  outline: 2px solid #d62828;
+  outline-offset: 3px;
+}
+.project-concept__details p {
+  margin: 0.5rem 0 0;
+}
+
+.project-concept:has(details[open]) .focus {
+  stroke: #d62828;
+  stroke-width: 3;
+}
+.project-concept:has(details[open]) :is(rect, circle).focus {
+  fill: #f2c200;
+}

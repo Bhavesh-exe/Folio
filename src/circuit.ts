@@ -1,0 +1,189 @@
+import * as T from "three";
+
+/** An original closed lap; distances along it drive the car and camera. */
+export function circuit(scene: T.Scene) {
+  const points = [
+    [0, 0],
+    [0, 14],
+    [0, 28],
+    [-12, 40],
+    [-36, 38],
+    [-43, 18],
+    [-31, 6],
+    [-35, -14],
+    [-18, -26],
+    [0, -18],
+  ];
+  const curve = new T.CatmullRomCurve3(
+    points.map(([x, z]) => new T.Vector3(x, 0, z)),
+    true,
+  );
+  curve.arcLengthDivisions = 1200;
+  const length = curve.getLength();
+
+  // A small deterministic, repeating aggregate map avoids an external asset and
+  // keeps both transfer and GPU memory costs low.
+  const pixels = new Uint8Array(128 * 128 * 4);
+  let seed = 1947;
+  for (let i = 0; i < pixels.length; i += 4) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const value = 232 + (seed >>> 28);
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = value;
+    pixels[i + 3] = 255;
+  }
+  const aggregate = new T.DataTexture(pixels, 128, 128, T.RGBAFormat);
+  aggregate.wrapS = aggregate.wrapT = T.RepeatWrapping;
+  aggregate.colorSpace = T.SRGBColorSpace;
+  // Filter the fine grain as the road moves through the camera's view.
+  aggregate.generateMipmaps = true;
+  aggregate.minFilter = T.LinearMipmapLinearFilter;
+  aggregate.magFilter = T.LinearFilter;
+  aggregate.needsUpdate = true;
+  const asphalt = new T.MeshStandardMaterial({
+    color: 0x45494a,
+    map: aggregate,
+    roughness: 0.94,
+    side: T.DoubleSide,
+  });
+
+  // Build a ribbon in distance coordinates so the loop joins smoothly and
+  // texture and markings retain consistent dimensions around each bend.
+  function ribbon(
+    width: number,
+    offset: number,
+    elevation: number,
+    material: T.MeshStandardMaterial,
+    start = 0,
+    end = 1,
+  ) {
+    const vertices: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    const steps = Math.max(1, Math.ceil((end - start) * 480));
+    for (let i = 0; i <= steps; i++) {
+      const t = T.MathUtils.lerp(start, end, i / steps);
+      const point = curve.getPointAt(t);
+      const tangent = curve.getTangentAt(t);
+      // The interrupted racing line straightens to meet the physical strip
+      // at the rear of the tunnel. Keep the asphalt and edges on the spline.
+      const join =
+        end < 1 ? T.MathUtils.smoothstep(t, end - 6 / length, end) : 0;
+      for (const [j, dx] of [
+        offset - width / 2,
+        offset + width / 2,
+      ].entries()) {
+        vertices.push(
+          T.MathUtils.lerp(point.x + tangent.z * dx, dx, join),
+          elevation,
+          point.z - tangent.x * dx * (1 - join),
+        );
+        uvs.push((j * width) / 4, (t * length) / 4);
+      }
+      const j = i * 2;
+      if (i) indices.push(j - 2, j, j - 1, j - 1, j, j + 1);
+    }
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute(
+      "position",
+      new T.Float32BufferAttribute(vertices, 3),
+    );
+    geometry.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const mesh = new T.Mesh(geometry, material);
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+  ribbon(8, 0, -0.025, asphalt);
+  const edge = new T.MeshStandardMaterial({
+    color: 0xfafaf7,
+    side: T.DoubleSide,
+  });
+  for (const side of [-1, 1]) ribbon(0.15, side * 3.72, -0.015, edge);
+
+  // Quiet, neutral kerbs sit inside the edge marks on the principal bends.
+  // Each colour is batched into a single geometry by merging its strip data.
+  const kerbPositions: number[] = [];
+  const kerbIndices: number[] = [];
+  const appendKerb = (start: number, end: number, side: number) => {
+    const steps = Math.ceil((end - start) * 480);
+    const base = kerbPositions.length / 3;
+    for (let i = 0; i <= steps; i++) {
+      const t = T.MathUtils.lerp(start, end, i / steps);
+      const point = curve.getPointAt(t);
+      const tangent = curve.getTangentAt(t);
+      for (const dx of [side * 3.22, side * 3.56]) {
+        kerbPositions.push(
+          point.x + tangent.z * dx,
+          -0.012,
+          point.z - tangent.x * dx,
+        );
+      }
+      const j = base + i * 2;
+      if (i) kerbIndices.push(j - 2, j, j - 1, j - 1, j, j + 1);
+    }
+  };
+  for (const [start, end, side] of [
+    [0.15, 0.27, -1],
+    [0.34, 0.46, -1],
+    [0.55, 0.64, 1],
+    [0.69, 0.79, -1],
+    [0.83, 0.91, -1],
+  ])
+    appendKerb(start, end, side);
+  const kerbGeometry = new T.BufferGeometry();
+  kerbGeometry.setAttribute(
+    "position",
+    new T.Float32BufferAttribute(kerbPositions, 3),
+  );
+  kerbGeometry.setIndex(kerbIndices);
+  kerbGeometry.computeVertexNormals();
+  const kerbs = new T.Mesh(
+    kerbGeometry,
+    new T.MeshStandardMaterial({
+      color: 0x9a9e99,
+      roughness: 0.95,
+      side: T.DoubleSide,
+    }),
+  );
+  kerbs.receiveShadow = true;
+  scene.add(kerbs);
+
+  // Find the crossings on the first and last straight, rather than approximating
+  // them by whole mesh segments. The red line is absent inside the tunnel.
+  function crossing(targetZ: number, lo: number, hi: number) {
+    const increasing = curve.getPointAt(hi).z > curve.getPointAt(lo).z;
+    for (let i = 0; i < 32; i++) {
+      const mid = (lo + hi) / 2;
+      const below = curve.getPointAt(mid).z < targetZ;
+      if (below === increasing) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+  const start = crossing(8, 0, 0.1);
+  const end = crossing(-14, 0.9, 1);
+  ribbon(
+    0.105,
+    1.53,
+    0.008,
+    new T.MeshStandardMaterial({
+      color: 0xd62828,
+      side: T.DoubleSide,
+    }),
+    start,
+    end,
+  );
+
+  return {
+    curve,
+    length,
+    setWet(wet: boolean) {
+      asphalt.roughness = wet ? 0.48 : 0.94;
+      asphalt.color.setHex(wet ? 0x363d3f : 0x45494a);
+    },
+    dispose() {
+      aggregate.dispose();
+    },
+  };
+}

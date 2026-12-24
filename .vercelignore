@@ -1,0 +1,9 @@
+.preview/
+assets-source/
+docs/
+*.md
+test-results/
+playwright-report/
+.env*
+dist/
+node_modules/

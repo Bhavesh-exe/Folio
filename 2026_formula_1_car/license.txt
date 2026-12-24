@@ -1,0 +1,11 @@
+Model Information:
+* title:	2026 Formula 1 Car
+* source:	https://sketchfab.com/3d-models/2026-formula-1-car-900b2d93db1b4fd7bfce436067e25287
+* author:	Abu Saif (https://sketchfab.com/abuhossain844)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "2026 Formula 1 Car" (https://sketchfab.com/3d-models/2026-formula-1-car-900b2d93db1b4fd7bfce436067e25287) by Abu Saif (https://sketchfab.com/abuhossain844) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
