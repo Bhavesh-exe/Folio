@@ -90,6 +90,68 @@ Per Bhavesh’s request, removed the page motion toggle. The mobile camera arcs 
 
 Reviewed the social render. The build, typecheck, accessibility, camera, preference, budget and release checks passed. Local ports remain blocked with EPERM, so phone playback still needs direct review.
 
+## Chequered finish and project pit stops
+
+Bhavesh supplied the reference for the new single-line lettering and two chequered rows. The current vector artwork lives in src/wordmark.ts. The earlier Python generator now targets the archive. Desktop and mobile share the camera orbit, scroll timing, airflow density and pit stops. Portrait phones use a larger car and a 42% track window above the text. Double-tapping the car toggles wet mode at full quality. Each planned project has a numbered stall, a brief pause in travel and a native project dialog. Without JavaScript, the descriptions stay inline.
+
+Inspected the share image and offline projections of all three stops. Corrected mobile exit cropping and rechecked the camera at eight sizes. Build, typecheck, markup, lap, budgets, release and snapshots passed. The 34 Playwright cases were discovered but localhost EPERM blocked the preview server and Chromium failed to start. Confirm dialog behavior, touch and actual phone frame rates in a live browser.
+
+## Project names on asphalt · 2026-12-24
+
+The planned projects now use a full-width track. Each name is painted on the road and the complete centered article rises automatically at its stop. The side column and modal are retired for these plans. Static reading and keyboard access remain available. Fixed direct links that could lose their target during scene startup.
+
+Inspected all three stops in Chromium at 1280×800 and 390×844. All 34 Playwright tests passed using the local servers with permission outside the sandbox. Build, typecheck, lap, access, budgets, release and snapshot checks passed. The deferred scene still triggers Vite's chunk warning. Physical phone pacing remains unverified. Review the new stops on a phone next.
+
+## Desktop layout on phones · 2026-12-24
+
+The planned lap now shares desktop camera perspective, fallback poster, horizontal hero controls, paired About columns and side-by-side footer links. The pit view and reveal distance scale with the shorter viewport dimension. Kept the phone mesh and resolution tiers. The shared poster measures 127,298 bytes.
+
+Inspected Chromium captures at 320, 390, 430 and 1280 px and reduced-motion captures at 320, 390 and 760 px. All 36 Playwright cases passed. Typecheck, build, lap, access, budgets, release and snapshots passed. Next check small type and animation pacing on a physical phone.
+
+## Forward pit approach · 2026-12-24
+
+All three projects now share a forward section with two gentle bends. The measured cumulative change in heading between stops fell from 194° and 222° to 21° and 20°. The closing loop sits outside the scroll route. The lap check now samples forward movement, heading and cumulative turn on each leg for one, three and six projects.
+
+Inspected all three stops and both midpoints in Chromium at 1280×800 and 390×844. Six targeted Playwright checks passed, along with build, typecheck, lap, access, budgets, release and snapshots. Physical phone scroll feel remains to be reviewed.
+
+## Pit stop reveal · 2026-12-24
+
+The red line extends from the centre as the project sheet opens in place. The title and details fade in over 550 ms. Keyboard focus shows the content immediately. Build, typecheck, access and snapshot checks passed. Three focused Chromium tests passed for direct links, reverse scrolling and reduced motion at desktop and phone widths. Review the motion on a physical phone next.
+
+## Project reading and departure · 2026-12-24
+
+Removed the Selected work heading and project list from the planned collection. The hero intro fades over the first 100 px of scroll. The car stops before the reveal and holds its position while the project scrolls beneath it. The final line clears the track before travel resumes.
+
+All 37 Chromium tests passed, including an expanded project with screenshots of the parked car and departure. Build, typecheck, lap, access, budgets, release and snapshots passed. Check the reading and departure timing on a physical phone next.
+
+## Full-height reading and cursor
+
+Bhavesh requested a custom cursor, superseding the earlier cursor restriction. Fine mouse pointers use an outlined racing arrow and a short trail of red and yellow sparks. Touch, forced colors and reduced motion retain system behavior. Each project scrolls over the parked car until the sheet leaves the viewport.
+
+Build, typecheck, access, lap, transfer, release and snapshot checks passed. Chromium passed 37 cases including expanded project scrolling. The cursor test originally sampled after the animation expired. It passed twice after sampling during pointer movement. Check the effect and scroll feel on physical devices next.
+
+## 2026-12-24 · About and Tech stack grey-box
+
+Bhavesh requested centered stops, car beside About, and a shorter profile. Removed Podium, technical notes, public repositories and the education notebook link. The car now parks on the right. Native scroll turns it nose-up, closes in above the cockpit and fades through dark to an inline SVG wheel. Phones fade and reduced motion stays static. The wheel and timing await visual approval. See architecture, design and content for the revised flow.
+
+Typecheck, build, lap, access, budgets, release and standalone snapshots passed. Chromium passed 41 tests using local port 5187 for development because 5173 was occupied. At 1280×800 and emulated 390×844, screenshots of About before and after the handoff matched byte for byte. Physical devices remain unverified. Stop here for visual review before detailed wheel work.
+
+## 2026-12-24 · Cockpit wheel and tyre effects
+
+The supplied dhimasdc9 wheel replaces the sketch. The car and Tech stack share one wheel. A rendered WebP covers direct reading links, reduced motion, data saving and failed downloads. Rebuild assets from the repository root with `blender -b --factory-startup -P scripts/prepare-wheel.py` followed by `node scripts/pack-wheel.mjs`. The wheel is 1,461,732 bytes and has its own 1.5 MB budget alongside the existing car limit. The footer credits both models.
+
+Per request no tests were run for this revision. Visual alignment, wheel handoff, tyre effects and device performance remain unverified.
+
+## About and Tech stack redesign
+
+About uses an asphalt background, a highlighted pit wall line and the parked car. Tech stack centers the wheel between four annotated skill groups. On narrow screens, the groups move below the wheel. The production build passed with the existing large scene chunk warning. Inspected the generated markup. No test cases were run. Device visual review is pending.
+
+## Steering wheel and navbar transitions
+
+The same live steering mesh moves from the cockpit to Tech stack through camera-relative interpolation. The image is used only as a fallback, and skill labels appear later. Navbar clicks during the active pit lane follow the lap while skipping project reading pauses and hiding sheets during travel. Direct page links and reduced-motion behavior remain unchanged.
+
+Typecheck, production build and standalone preview generation passed. No test cases run. Review forward and reverse wheel alignment, navbar travel and interruption on desktop and phone.
+
 ## Next session
 
 Wait for explicit preview authorization before any deployment. Review a fresh phone recording if provided. Collect outstanding device and browser results, verify a clean install and confirm domain ownership before production. Return to Prompt 06 for finished projects with evidence.

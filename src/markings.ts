@@ -5,6 +5,7 @@ export function addMarkings(
   scene: T.Scene,
   curve: T.CatmullRomCurve3,
   length: number,
+  kerbRuns: number[][],
 ): void {
   const positions: number[] = [];
   const colors: number[] = [];
@@ -52,15 +53,7 @@ export function addMarkings(
 
   // Alternate short sections on the existing bend kerbs. Subdivision follows the
   // spline closely enough that the paint stays within the neutral backing.
-  for (const [start, end, side] of [
-    [0.15, 0.27, -1],
-    [0.34, 0.46, -1],
-    [0.55, 0.64, 1],
-    [0.69, 0.79, -1],
-    [0.83, 0.91, -1],
-  ]) {
-    const begin = start * length;
-    const finish = end * length;
+  for (const [begin, finish, side] of kerbRuns) {
     const count = Math.ceil((finish - begin) / 0.7);
     for (let i = 0; i < count; i++) {
       const a = T.MathUtils.lerp(begin, finish, i / count);
@@ -95,14 +88,14 @@ export function addMarkings(
     }
   }
   // Braking reference ticks stay at the outside edge and carry no invented numbers.
-  for (const fraction of [0.13, 0.32, 0.53, 0.67, 0.81]) {
+  for (const distance of [24, 58, 92, 133, 190]) {
     for (let i = 0; i < 3; i++) {
-      const s = fraction * length - i * 1.2;
+      const s = distance - i * 1.2;
       strip(s, s + 0.11, 3.18, 3.58, white);
     }
   }
   // Low, separated concrete segments sit beyond the road, away from the tunnel.
-  for (let s = length * 0.12; s < length * 0.92; s += 3.5) {
+  for (let s = 21; s < length * 0.92; s += 3.5) {
     for (const side of [-1, 1]) {
       const offset = side * 4.65;
       quad(

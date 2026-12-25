@@ -69,7 +69,8 @@ test("reduced motion during a slow car download leaves no canvas", async ({
   await expect(page.locator("#poster")).toBeVisible();
 });
 
-test("a direct About link defers the car until returning to the top", async ({
+for (const target of ["about", "garage"]) {
+test(`a direct ${target} link defers the car until returning to the top`, async ({
   page,
 }) => {
   const models: string[] = [];
@@ -77,14 +78,15 @@ test("a direct About link defers the car until returning to the top", async ({
     if (new URL(request.url()).pathname.endsWith(".glb"))
       models.push(request.url());
   });
-  await page.goto(`${production}#about`, { waitUntil: "load" });
-  await expect(page.locator("#about")).toBeInViewport();
+  await page.goto(`${production}#${target}`, { waitUntil: "load" });
+  await expect(page.locator(`#${target}`)).toBeInViewport();
   await page.waitForTimeout(600);
   expect(models).toEqual([]);
   await page.locator('footer a[href="#top"]').click();
-  await expect.poll(() => models.length).toBe(1);
+  await expect.poll(() => models.map(url => new URL(url).pathname)).toEqual([expect.stringMatching(/^\/car-(desktop|phone)\.glb$/), "/steering.glb"]);
   await expect(page.locator("#stage canvas")).toBeVisible();
 });
+}
 
 test("a corrupt model uses the animated fallback", async ({ page }) => {
   await page.route("**/*.glb", (route) =>

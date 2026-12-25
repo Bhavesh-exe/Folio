@@ -29,7 +29,7 @@ export function tunnel(scene: T.Scene) {
     scene.add(plane);
     return plane;
   }
-  panel(concrete, 180, 180, 0, -0.06, 0);
+  panel(concrete, 180, 240, 0, -0.06, 30);
   panel(floor, 11, 22, 0, 0, -3);
   for (const side of [-1, 1]) {
     panel(concrete, 22, 4.4, side * 5.5, 2.2, -3, side);

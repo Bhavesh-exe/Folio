@@ -34,8 +34,8 @@ try {
         };
       },
     });
-    globalThis.matchMedia = () =>
-      Object.assign(new EventTarget(), { matches: reduce });
+    globalThis.matchMedia = query =>
+      Object.assign(new EventTarget(), { matches: reduce && query === "(prefers-reduced-motion: reduce)" });
     globalThis.requestAnimationFrame = (callback) => callback();
     Object.defineProperty(globalThis, "navigator", {
       configurable: true,

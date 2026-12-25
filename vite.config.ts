@@ -1,3 +1,4 @@
+import { studentSections } from "./src/student.ts";
 import { fallbackFlow } from "./src/fallback.ts";
 import { wordmark } from "./src/wordmark.ts";
 import { existsSync } from "node:fs";
@@ -70,7 +71,7 @@ export default defineConfig({
           const values: Record<string, string> = {
             ...profile,
             fallback: fallbackFlow(),
-            wordmark: profile.name.split(" ").map(wordmark).join(""),
+            wordmark: wordmark(),
             discovery:
               origin && !context.server
                 ? `<link rel="canonical" href="${origin}/">
@@ -79,7 +80,7 @@ export default defineConfig({
   <meta name="twitter:image" content="${origin}/social.png">`
                 : '<meta name="robots" content="noindex, nofollow">',
             description:
-              "Explore Bhavesh Soni’s plans for AI and machine learning projects in recommendations, video retrieval and incident investigation.",
+              "Explore Bhavesh Soni’s machine learning projects, tech stack and education. B.Tech computer science student in Jaipur seeking an AI internship.",
             skip: hasWork
               ? '<a class="skip" href="#work">Skip to projects</a>'
               : '<a class="skip" href="#about">Skip to About</a>',
@@ -87,6 +88,7 @@ export default defineConfig({
             target: hasWork ? "work" : "about",
             action: hasWork ? "View work" : "About me",
             work: renderContent(projects),
+            student: studentSections(Boolean(context.server && query.get("draft") === "1")),
           };
           return html.replace(/{{(\w+)}}/g, (_, key) => values[key]);
         },

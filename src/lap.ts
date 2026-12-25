@@ -10,26 +10,33 @@ export function frame(
   height: number,
   transition: number,
   hasWork: boolean,
+  pitYaw?: number,
 ) {
   const aspect = width / height;
   const narrow = width <= 760;
-  const phone = narrow && (height > 520 || aspect <= 1);
+  const phone = pitYaw === undefined && narrow && (height > 520 || aspect <= 1);
   const reference = phone ? 390 / 844 : 1.6;
   const distance = (phone ? 10.3 : 12.2) / reference;
-  const crop = Math.min(aspect, 1.85) / reference;
+  // Use the desktop lens and camera position throughout the planned lap.
+  // Scale the field of view to contain the car on a narrow screen.
+  const crop = pitYaw !== undefined
+    ? Math.min(1.85 / reference, aspect * 0.94, Math.max(0.9, aspect / reference))
+    : (Math.min(aspect, 1.85) / reference) * (phone && hasWork ? 1.21 : 1);
   camera.aspect = aspect;
-  const trackZoom = hasWork
+  const trackZoom = pitYaw !== undefined ? Math.min(1.02, aspect * 1.04) : hasWork
     ? narrow
-      ? 0.54
+      ? Math.min(1.12, aspect * 1.32)
       : Math.min(1, aspect * 0.76)
     : narrow
       ? Math.min(1, aspect / 0.45)
       : 1;
   camera.zoom =
     T.MathUtils.lerp(crop, trackZoom, transition) *
-    (phone ? 1 - 0.14 * Math.sin(Math.PI * transition) : 1);
+    (phone ? 1 - 0.32 * Math.sin(Math.PI * transition) : 1);
   camera.position.set(0.81, 0.235, 0.585).multiplyScalar(distance);
-  const exit = new T.Vector3(6, narrow ? 21 : 14, -8);
+  const exit = pitYaw === undefined
+    ? new T.Vector3(6, narrow && !hasWork ? 21 : 14, -8)
+    : new T.Vector3(6 * Math.cos(pitYaw), 16, -6 * Math.sin(pitYaw));
   // Interpolating a straight chord across the car cuts through the phone crop.
   // Follow a constant-clearance arc as the view rises over the sidepod.
   const radius = T.MathUtils.lerp(
@@ -38,11 +45,11 @@ export function frame(
     transition,
   );
   camera.position.lerp(exit, transition).setLength(radius).add(point);
-  const target = point.clone().lerp(ahead, transition);
+  const target = point.clone().lerp(ahead, transition * (1 - transition));
   target.y = 0.52;
   camera.lookAt(target);
-  const offsetX = hasWork && !narrow ? 0.26 : 0;
-  const offsetY = hasWork ? (narrow ? 0.38 : 0) : 0.17;
+  const offsetX = pitYaw === undefined && hasWork && !narrow ? 0.26 : 0;
+  const offsetY = pitYaw !== undefined ? 0 : hasWork ? (narrow ? 0.29 : 0) : 0.17;
   camera.setViewOffset(
     width,
     height,

@@ -40,8 +40,9 @@ Approximate plan view, camera positions in meters relative to car, Y up, car for
 | First paint | Matched still, name, navigation, sentence and action | Name and links immediately readable with still below | Eye (7, 1.8, 10), aim (0, 0.8, 0); poster and first live frame registered. |
 | Wind tunnel | Full-width hero, fine traces curve around wheels and nose | Simplified traces, pointer effect optional, no hover dependency | Advance gently along a continuous spline; reverse reveals the same traces at the same positions. |
 | Exit | Floor line meets asphalt, horizon remains level | Shorter transition, around 0.4–0.7 viewport of native scroll | Move toward elevated oblique view, ending near (9, 9, -7) relative to car; spline avoids tunnel walls; reverse re-enters seamlessly. |
-| Work (planned or finished) | Track left ~55%, reading column right ~39%, title and direct project link | Compact track motif above each project, case study in normal flow | Car follows distance along curve, camera looks ahead. Anchor position drives corner highlight in both directions. No hidden text waiting for motion. |
-| About | Warm-white paper, 560px reading column and one illustrative figure | Copy first, diagram below, contact links stacked if needed | Ease motion into idle as About enters; reverse restores scene at matching progress. |
+| Planned work | Full-width track with centered project stops and reading sheets | Same centered composition sized for the phone | Arrival reveals the intro; scrolling continues through the concept sketch and stack. |
+| About | Immediately after the last stop, car beside the biography | Biography and car remain readable within the viewport | The car replaces the former apex figure; reverse restores the matching pose. |
+| Garage | Dark Tech stack section with the cockpit steering wheel | Simple fade into the dark section | Native scroll reversibly turns the car half a turn to point upward, then zooms overhead and fades to `#garage`. Reduced motion is static; direct links skip intervening motion. |
 
 Exit travel should feel continuous, measured against actual scroll anchors, with no artificial dead scroll. Use a stable up vector and avoid banking. Desktop framing is the starting point; phone layout prioritizes readable text.
 
@@ -51,7 +52,7 @@ Hero → brief exit with a short red track motif → About → contact. Hide Wor
 
 ## About and contact
 
-Visible heading: **About**. Use the approved personal pit wall introduction and factual profile from the content document. A small original diagram of two racing lines illustrates differing decisions without data claims. Add a verified engineering decision only when evidence supports it. A red line finishes under the GitHub/contact link. Use the optional racing anecdote only after personal review.
+Visible heading: **About**. Use the approved personal pit wall introduction and factual profile from the content document. Place the car beside the biography instead of the former apex figure. Add a verified engineering decision only when evidence supports it. A red line finishes under the GitHub/contact link. Use the optional racing anecdote only after personal review.
 
 ## Five-second recruiter test
 
@@ -69,4 +70,4 @@ Design Taste suggested the library composition: name and browse action beside on
 
 ## Current hero and circuit
 
-The name uses outlined Liberation Sans Bold and Liberation Serif Italic with a signal-red dot in src/wordmark.ts, on two lines for portrait phones. A text span supplies the heading to assistive technology. The circuit adds grid boxes, a checker stripe, braking references, alternating kerbs and concrete barriers. R adds a single low-resolution reflected view distorted by world-space surface noise on full-tier desktops. Turning it off disposes the reflection target.
+The name uses a single line of condensed uppercase SVG lettering above two chequered rows, drawn from Bhavesh’s supplied reference in src/wordmark.ts. A text span supplies the heading to assistive technology. The circuit adds grid boxes, a checker stripe, braking references, alternating kerbs and concrete barriers. R adds a single low-resolution reflected view distorted by world-space surface noise at full quality. Double-tap the car on a touchscreen for the same effect. Turning it off disposes the reflection target.

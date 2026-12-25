@@ -170,20 +170,24 @@ const field = (label: string, value?: string): string =>
 export function renderContent(projects: Entry[]): string {
   validateProjects(projects);
   if (!projects.length) return "";
+  const planned = projects.every(project => project.status === "planned");
+  const heading = planned ? "h2" : "h3";
   const articles = projects
     .map((project, index) =>
       project.status === "planned"
         ? `<article id="${project.slug}" data-status="planned">
       <div class="project-title">
-        <span class="ordinal" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
-        <h3 tabindex="-1">${escapeHtml(project.title)}</h3>
+        <span class="ordinal">Pit stop ${String(index + 1).padStart(2, "0")}</span>
         <span class="status">Planned${project.first ? " · First project" : ""}</span>
       </div>
+      <${heading} tabindex="-1">${escapeHtml(project.title)}</${heading}>
       <p class="categories">${escapeHtml(project.categories)}</p>
       <p class="summary">${escapeHtml(project.summary)}</p>
+      <div class="brief-content">
       ${project.description.map((text) => `<p>${escapeHtml(text)}</p>`).join("")}
       ${renderConcept(project.slug)}
       <p class="stack"><strong>Planned stack</strong>${project.stack.map(escapeHtml).join(" · ")}</p>
+      </div>
     </article>`
         : `<article id="${escapeHtml(project.slug)}">
     <h3 tabindex="-1">${escapeHtml(project.title)}</h3>
@@ -195,18 +199,17 @@ export function renderContent(projects: Entry[]): string {
   </article>`,
     )
     .join("\n");
+  if (planned) return `<section id="work" tabindex="-1" class="pit-lane" aria-label="Projects">
+    ${articles}
+  </section>`;
   return `<section id="work" tabindex="-1" data-depth="medium" aria-labelledby="work-heading">
     <h2 id="work-heading">Selected work</h2>
     <nav aria-label="Projects">${projects.map((project) => `<a href="#${project.slug}">${escapeHtml(project.title)}</a>`).join("")}</nav>
-    ${
-      projects.some((project) => project.status !== "planned")
-        ? `<fieldset><legend>Reading depth</legend>
+    <fieldset><legend>Reading depth</legend>
       <label><input type="radio" name="depth" value="soft"> Soft / Summary</label>
       <label><input type="radio" name="depth" value="medium" checked> Medium / Case study</label>
       <label><input type="radio" name="depth" value="hard"> Hard / Technical</label>
-    </fieldset>`
-        : ""
-    }
+    </fieldset>
     ${articles}
   </section>`;
 }

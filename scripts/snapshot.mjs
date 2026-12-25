@@ -14,10 +14,10 @@ const outputs = built.output;
 const js = outputs.filter((o) => o.type === "chunk");
 assert.equal(js.length, 1);
 const bundled = js[0].code.replace(
-  /\/car-(desktop|phone)\.glb/g,
+  /\/(car-desktop|car-phone|steering)\.glb/g,
   (_, tier) =>
     "data:model/gltf-binary;base64," +
-    fs.readFileSync("public/car-" + tier + ".glb").toString("base64"),
+    fs.readFileSync("public/" + tier + ".glb").toString("base64"),
 );
 assert(bundled.includes("data:model/gltf-binary"));
 const script = bundled.replace(/<\/script/gi, "<\\/script");
@@ -43,6 +43,13 @@ for (const count of [null, 0, 3]) {
     originalUrl: count === null ? "/" : "/?fixtures=" + count,
   });
   const standalone = html
+    .replace("/steering.webp", "data:image/webp;base64," +
+      fs.readFileSync("public/steering.webp").toString("base64"))
+    .replace(
+      "/Bhavesh-Soni-Resume.pdf",
+      "data:application/pdf;base64," +
+        fs.readFileSync("public/Bhavesh-Soni-Resume.pdf").toString("base64"),
+    )
     .replace(
       "/favicon.svg",
       "data:image/svg+xml;base64," +

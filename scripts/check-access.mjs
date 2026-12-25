@@ -53,7 +53,8 @@ for (const count of [null, 0, 1, 3, 6]) {
   assert(levels.every((n, i) => n <= (levels[i - 1] ?? 0) + 1));
   for (const [tag] of html.matchAll(/<img\b[^>]*>/g))
     assert.match(tag, /alt="[^"]+"/);
-  assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="[^"]+"/);
+  for (const [svg] of html.matchAll(/<svg\b[^>]*role="img"[^>]*>/g)) assert.match(svg, /aria-label="[^"]+"/);
+  assert.match(html, /class="garage-visual" aria-hidden="true"/);
   assert.equal((html.match(/<article /g) ?? []).length, count ?? 3);
   console.log(
     count ?? "3 planned",

@@ -4,7 +4,8 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { field } from "../src/field.ts";
-import { circuit } from "../src/circuit.ts";
+import { circuit, projectRoute } from "../src/circuit.ts";
+import { pitView } from "../src/brief.ts";
 import { tunnel } from "../src/tunnel.ts";
 import { frame, progressAt } from "../src/lap.ts";
 
@@ -19,6 +20,32 @@ assert.notDeepEqual(field(32, 2719).vertices, sparse.vertices);
 const scene = new T.Scene();
 const track = circuit(scene);
 const { curve, length } = track;
+for (const count of [1, 3, 6]) {
+  const { stops, exit } = projectRoute(count, length);
+  assert.equal(stops.length, count);
+  const legs = [0, ...stops, exit];
+  for (let leg = 0; leg < legs.length - 1; leg++) {
+    assert.ok(legs[leg + 1] > legs[leg], "Project route must progress forward");
+    let previousHeading;
+    let variation = 0;
+    let previousPoint = curve.getPointAt(legs[leg]);
+    for (let i = 0; i <= 200; i++) {
+      const progress = T.MathUtils.lerp(legs[leg], legs[leg + 1], i / 200);
+      const tangent = curve.getTangentAt(progress);
+      const heading = Math.atan2(tangent.x, tangent.z);
+      assert.ok(tangent.z > 0, `Leg ${leg + 1} must travel forward (+Z)`);
+      assert.ok(Math.abs(heading) < Math.PI / 6, `Leg ${leg + 1} heading exceeds 30 degrees`);
+      if (previousHeading !== undefined) {
+        variation += Math.abs(Math.atan2(Math.sin(heading - previousHeading), Math.cos(heading - previousHeading)));
+        const point = curve.getPointAt(progress);
+        assert.ok(point.z > previousPoint.z, `Leg ${leg + 1} must advance in +Z`);
+        previousPoint = point;
+      }
+      previousHeading = heading;
+    }
+    assert.ok(variation < 35 * Math.PI / 180, `Leg ${leg + 1} turns more than 35 degrees in total`);
+  }
+}
 const road = scene.children[0].material;
 const dry = [road.color.getHex(), road.roughness];
 const markings = scene.children.find((m) => m.geometry.getAttribute("color"));
@@ -84,28 +111,27 @@ for (const [w, h] of [
       ...Array.from({ length: count }, (_, i) => h * (1.1 + i)),
       (count ? count + 0.75 : 0.45) * h,
     ];
-    const distances = [
-      0,
-      ...Array.from(
-        { length: count },
-        (_, i) => 0.19 + (0.68 * i) / Math.max(1, count - 1),
-      ),
-      count ? 0.94 : 25 / length,
-    ];
+    const route = projectRoute(count, length);
+    const distances = [0, ...route.stops, route.exit];
+    const views = route.stops.map((stop) => {
+      const tangent = curve.getTangentAt(stop);
+      return Math.atan2(tangent.x, tangent.z);
+    });
     const sample = (i) => {
       const y = (i / 100) * anchors.at(-1);
       const t = T.MathUtils.smoothstep(
         y,
         0,
-        h * (count ? (mobile ? 0.53 : 0.72) : 0.42),
+        h * (count ? 0.72 : 0.42),
       );
       const p = progressAt(y, anchors, distances);
       const pos = curve.getPointAt(p),
-        ahead = curve.getPointAt(p + 0.006);
+        ahead = curve.getPointAt(p + 1 / length);
       car.position.copy(pos);
       car.lookAt(ahead);
       car.updateMatrixWorld();
-      frame(cam, pos, ahead, w, h, t, count > 0);
+      const pitYaw = count === 3 ? pitView(p, route.stops, views) : undefined;
+      frame(cam, pos, ahead, w, h, t, count > 0, pitYaw);
       cam.updateMatrixWorld();
       const center = point.copy(pos).project(cam);
       assert.ok(Math.abs(center.x) < 1 && Math.abs(center.y) < 1);

@@ -4,31 +4,19 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { lapNavigation } from "./navigation";
+import { steeringDisplay } from "./steering";
+import { tyreEffects } from "./tyres";
+import { frameAbout, handoff } from "./handoff";
+import { pitView } from "./brief";
+import { addPit } from "./pit";
 import { airflow } from "./airflow";
-import { circuit } from "./circuit";
+import { circuit, projectRoute } from "./circuit";
 import { FrameQuality, pixelRatio } from "./quality";
 import { tunnel } from "./tunnel";
 import { frame, progressAt, smoothScroll } from "./lap";
 
 gsap.registerPlugin(ScrollTrigger);
-const white = 0xfafaf7;
-
-function box(
-  parent: T.Object3D,
-  color: number,
-  size: number[],
-  position: number[],
-) {
-  const mesh = new T.Mesh(
-    new T.BoxGeometry(...size),
-    new T.MeshStandardMaterial({ color }),
-  );
-  mesh.position.fromArray(position);
-  mesh.castShadow = mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
 // Keep one model choice across resizes and preference changes.
 const phone = matchMedia(
   "(max-width:760px), (pointer:coarse) and (max-height:760px)",
@@ -115,27 +103,48 @@ export function mount(
   const work = document.querySelector<HTMLElement>("#work");
   const articles = [...document.querySelectorAll("article")];
   const about = document.querySelector<HTMLElement>("#about")!;
+  const garage = document.querySelector<HTMLElement>("#garage")!;
+  const mobileView = matchMedia("(max-width:760px), (pointer:coarse) and (max-height:760px)");
   const narrow = matchMedia("(max-width:760px)");
-  const stops = articles.map(
-    (_, i) => 0.19 + (0.68 * i) / Math.max(1, articles.length - 1),
-  );
-  const markers = stops.map((stop) => {
-    const marker = box(scene, 0xf2c200, [0.65, 0.045, 2], [0, 0, 0]);
-    marker.position.copy(curve.getPointAt(stop));
+  const { stops, exit } = projectRoute(articles.length, length);
+  const lane = work?.classList.contains("pit-lane");
+  const slot = garage.querySelector<HTMLElement>(".wheel")!;
+  const controls = steeringDisplay(car, slot, invalidate);
+  const tyres = tyreEffects(scene, car);
+  let steerAngle = 0, spinAmount = 0, wheelLift = 0, wheelOffset = 0;
+  const views = stops.map((stop, index) => {
+    const title = articles[index].querySelector("h2, h3")!.textContent;
+    addPit(scene, curve, stop, index, title);
     const tangent = curve.getTangentAt(stop);
-    marker.position.addScaledVector(
-      new T.Vector3(tangent.z, 0, -tangent.x),
-      3.5,
-    );
-    marker.rotation.y = Math.atan2(tangent.x, tangent.z);
-    return marker;
+    return Math.atan2(tangent.x, tangent.z);
   });
-
-  const distances = [0, ...stops, articles.length ? 0.94 : 25 / length];
+  // Keep the current reading position when the optional model finishes loading.
+  function setLane(active: boolean) {
+    if (!lane || !work) return;
+    const current = [...articles, about, garage, ...document.querySelectorAll<HTMLElement>("#academy, #contact")].findLast(element => {
+      const rect = element.getBoundingClientRect();
+      return rect.top < innerHeight * 0.55 && rect.bottom > 0;
+    });
+    const before = current?.getBoundingClientRect().top;
+    work.classList.toggle("on-track", active);
+    if (current && before !== undefined) {
+      window.scrollBy({
+        top: current.getBoundingClientRect().top - before,
+        behavior: "instant",
+      });
+    }
+  }
+  // Travel stops before the reveal and resumes when the sheet clears the car.
+  const distances = [
+    0,
+    ...stops.flatMap((stop) => [stop, stop]),
+    exit,
+  ];
   let anchors: number[] = [];
   let width = 0,
     height = 0,
     aboutTop = 0,
+    garageTop = 0,
     workTop = 0;
   let visualY: number | undefined;
   let dirty = true,
@@ -164,9 +173,7 @@ export function mount(
       event.metaKey ||
       event.shiftKey ||
       event.key.toLowerCase() !== "r" ||
-      phone ||
       quality.tier < 2 ||
-      narrow.matches ||
       (target instanceof HTMLElement &&
         (target.isContentEditable ||
           target.closest("input,textarea,select,[role=textbox]")))
@@ -175,11 +182,41 @@ export function mount(
     setWet(!wet);
     invalidate();
   }
+  // Double tap the car to reach the same Easter egg without a keyboard.
+  let tap = 0,
+    tapX = 0,
+    tapY = 0;
+  function onTap(event: PointerEvent) {
+    if (
+      event.pointerType !== "touch" ||
+      !event.isPrimary ||
+      quality.tier < 2 ||
+      !(event.target instanceof Element) ||
+      !event.target.closest("#hero") ||
+      event.target.closest("a,button") ||
+      event.clientY < height * 0.32 ||
+      event.clientY > height * 0.76
+    )
+      return;
+    if (
+      tap &&
+      event.timeStamp - tap < 380 &&
+      Math.hypot(tapX - event.clientX, tapY - event.clientY) < 42
+    ) {
+      tap = 0;
+      setWet(!wet);
+      invalidate();
+    } else {
+      tap = event.timeStamp;
+      tapX = event.clientX;
+      tapY = event.clientY;
+    }
+  }
   function resolution() {
-    if (quality.tier < 2 || narrow.matches) setWet(false);
+    if (quality.tier < 2) setWet(false);
     const tier = quality.tier;
     const mobile = phone || narrow.matches;
-    flow.density(mobile ? [8, 16, 32][tier] : [24, 48, 96][tier]);
+    flow.density([24, 48, 96][tier]);
     renderer.setDrawingBufferSize(
       width,
       height,
@@ -199,15 +236,25 @@ export function mount(
     }
     workTop = (work?.getBoundingClientRect().top ?? 0) + scrollY;
     aboutTop = about.getBoundingClientRect().top + scrollY;
+    garageTop = garage.parentElement!.getBoundingClientRect().top + scrollY;
+    // Measure layout coordinates, independent of the animated translation.
+    const visual = slot.parentElement!;
+    wheelOffset = height / 2 - visual.offsetTop - visual.offsetHeight / 2;
     anchors = [
       0,
-      ...articles.map(
-        (a) =>
-          a.getBoundingClientRect().top +
-          scrollY -
-          height * (narrow.matches ? 0.38 : 0.16),
-      ),
-      aboutTop - height * (articles.length ? 0.25 : 0.55),
+      ...articles.flatMap((article) => {
+        const top = workTop + article.offsetTop;
+        if (lane) {
+          return [
+            top - height * 0.76,
+            top + article.offsetHeight,
+          ];
+        }
+        const stop = top - height * (narrow.matches ? 0.44 : 0.16);
+        const dwell = Math.min(height * 0.15, article.offsetHeight * 0.23);
+        return [stop - dwell, stop + dwell];
+      }),
+      lane ? aboutTop : aboutTop - height * (articles.length ? 0.25 : 0.55),
     ];
     invalidate();
   }
@@ -215,19 +262,14 @@ export function mount(
     focus = new T.Vector3();
   let orbiting = false;
   function pose(y: number) {
-    const mobile = narrow.matches;
     const transition = T.MathUtils.smoothstep(
       y,
       0,
-      height * (articles.length ? (mobile ? 0.53 : 0.72) : 0.42),
+      height * (articles.length ? 0.72 : 0.42),
     );
     const progress = progressAt(y, anchors, distances);
-    markers.forEach((marker, index) => {
-      const active = Math.abs(progress - stops[index]) < 0.04;
-      marker.material.color.setHex(active ? 0xf2c200 : white);
-    });
     const point = curve.getPointAt(progress);
-    const ahead = curve.getPointAt(progress + 0.006);
+    const ahead = curve.getPointAt(progress + 1 / length);
     car.position.copy(point);
     car.lookAt(ahead);
     // Sample direction change over the 3.03 m wheelbase. Absolute distance
@@ -239,18 +281,31 @@ export function mount(
       heading.dot(next),
     );
     for (const wheel of wheels) wheel.rotation.x = (progress * length) / 0.36;
-    for (const pivot of steering)
-      pivot.rotation.y = T.MathUtils.clamp(turn, -0.42, 0.42);
+    spinAmount = 0;
     sun.position.copy(point).add(new T.Vector3(-4, 9, 6));
     sun.target.position.copy(point);
-    frame(camera, point, ahead, width, height, transition, articles.length > 0);
+    const yaw = lane ? pitView(progress, stops, views) : undefined;
+    frame(camera, point, ahead, width, height, transition, articles.length > 0, yaw);
+    if (lane && y > aboutTop - height) {
+      const { arrival, spin, zoom } = handoff(y, aboutTop, garageTop, height, mobileView.matches);
+      spinAmount = spin;
+      frameAbout(camera, car, width, height, arrival, spin, zoom);
+    }
+    steerAngle = T.MathUtils.clamp(turn + 0.38 * Math.sin(Math.PI * spinAmount), -0.42, 0.42);
+    for (const pivot of steering) pivot.rotation.y = steerAngle;
+    controls.steer(steerAngle);
     // A slow change of viewing angle makes the stationary tunnel study
     // legible on touch screens. Fade it out before the lap begins.
-    orbiting = (mobile || phone) && transition < 1;
+    orbiting = transition < 1;
     if (orbiting) {
       const angle = 0.115 * Math.sin(age * 0.62) * (1 - transition);
       camera.position.sub(point).applyAxisAngle(up, angle).add(point);
-      camera.lookAt(focus.copy(point).lerp(ahead, transition).setY(0.52));
+      camera.lookAt(
+        focus
+          .copy(point)
+          .lerp(ahead, transition * (1 - transition))
+          .setY(0.52),
+      );
     }
     intensity = 1 - T.MathUtils.smoothstep(progress * length, 1, 8);
     flow.lines.visible = intensity > 0;
@@ -265,7 +320,22 @@ export function mount(
   }
   function invalidate() {
     dirty = true;
-    if (closed || document.hidden || scrollY >= aboutTop || !height || !width) {
+    let hidden = scrollY >= aboutTop;
+    if (lane && height && !closed) {
+      const { carOpacity, garageOpacity, labels } = handoff(scrollY, aboutTop, garageTop, height, mobileView.matches);
+      wheelLift = garageOpacity;
+      garage.parentElement!.classList.toggle("live-wheel", controls.ready);
+      if (garageOpacity > 0) {
+        garage.style.setProperty("--labels", String(labels));
+        garage.style.setProperty("--wheel-offset", wheelOffset * (1 - labels) + "px");
+        garage.style.setProperty("--wheel-scale", String(0.64 + 0.36 * garageOpacity));
+      }
+      hidden = scrollY >= garageTop + garage.offsetHeight;
+      stage.style.setProperty("--car-opacity", String(controls.ready ? 1 : carOpacity));
+      garage.parentElement!.style.setProperty("--garage-opacity", String(garageOpacity));
+      garage.style.setProperty("--garage-shift", garageOpacity > 0 ? Math.min(0, scrollY - garageTop) + "px" : "0px");
+    }
+    if (closed || document.hidden || hidden || !height || !width) {
       visualY = undefined;
       stop();
       return;
@@ -284,31 +354,40 @@ export function mount(
       }
       const y = Math.max(0, scrollY);
       // The mobile cutout belongs to the document, so never ease its edge.
-      if (dirty && work && narrow.matches)
-        work.style.setProperty("--clip", height * 0.23 - workTop + y + "px");
+      if (dirty && work && !lane && narrow.matches)
+        work.style.setProperty("--clip", height * 0.42 - workTop + y + "px");
 
       // Start at a restored link immediately. Skip long flights on jumps
       // (Home, End, history navigation), but soften normal wheel steps.
-      const target = Math.min(y, anchors[anchors.length - 1]);
+      const target = lane ? y : Math.min(y, anchors[anchors.length - 1]);
+      const travelling = work?.classList.contains("travelling");
       const nextY =
-        visualY === undefined || Math.abs(target - visualY) > height
+        travelling || visualY === undefined || target >= aboutTop || Math.abs(target - visualY) > height
           ? target
           : smoothScroll(visualY, target, previous ? delta : 1000 / 60);
+      if (lane) {
+        articles.forEach((article, index) => {
+          const arrival = anchors[1 + index * 2];
+          // Wait for the eased car to arrive and for the reader to scroll on.
+          const reveal = !travelling && nextY >= arrival && y >= arrival + height * 0.03;
+          article.classList.toggle("arrived", reveal);
+        });
+      }
       if (dirty || nextY !== visualY || orbiting) pose(nextY);
+      const jump = visualY === undefined || Math.abs(target - visualY) > height;
       visualY = nextY;
       dirty = false;
-      const dt = Math.min(delta, 80) / 1000;
+      const dt = Math.min(delta || 1000 / 60, 80) / 1000;
+      const drifting = tyres.update(dt, steerAngle, spinAmount, wet, jump);
       age += dt;
       const opacity = intensity * T.MathUtils.smoothstep(age, 0, 0.8);
       flow.update(dt, camera.aspect, opacity);
       studio.lift(opacity);
-      renderer.render(scene, camera);
+      controls.render(renderer, scene, camera, wheelLift);
       if (renderer.getContext().isContextLost()) return onLoss();
-      if (!canvas.parentNode) {
-        stage.append(canvas);
-        stage.dataset.mode = "scene";
-      }
-      if (intensity > 0 || orbiting || visualY !== target) {
+      if (!canvas.parentNode) stage.append(canvas);
+      stage.dataset.mode = "scene";
+      if (intensity > 0 || orbiting || drifting || visualY !== target) {
         previous = now;
         pending = requestAnimationFrame(render);
       } else stop();
@@ -319,9 +398,13 @@ export function mount(
   }
   canvas.addEventListener("webglcontextlost", onLoss);
   window.addEventListener("keydown", onKey);
+  window.addEventListener("pointerup", onTap);
+  window.addEventListener("pointerdown", flow.move, { passive: true });
   window.addEventListener("pointermove", flow.move, { passive: true });
   document.documentElement.addEventListener("pointerleave", flow.leave);
   document.addEventListener("visibilitychange", invalidate);
+  setLane(true);
+  const removeNavigation = lane && work ? lapNavigation(work, () => anchors, invalidate) : undefined;
   const scroll = ScrollTrigger.create({
     start: 0,
     end: "max",
@@ -332,23 +415,37 @@ export function mount(
   document.fonts.addEventListener("loadingdone", measure);
   observer.observe(document.body);
   observer.observe(stage);
+  observer.observe(slot);
   if (work) observer.observe(work);
   setWet(false);
   measure();
   return () => {
     closed = true;
     stop();
+    removeNavigation?.();
+    setLane(false);
     work?.style.removeProperty("--clip");
+    if (lane) articles.forEach(article => {
+      article.classList.remove("arrived");
+    });
     stage.style.removeProperty("--reveal");
+    garage.parentElement!.classList.remove("live-wheel");
+    stage.style.removeProperty("--car-opacity");
+    for (const key of ["--garage-shift", "--labels", "--wheel-offset", "--wheel-scale"]) garage.style.removeProperty(key);
+    garage.parentElement!.style.removeProperty("--garage-opacity");
     scroll.kill();
     observer.disconnect();
     document.fonts.removeEventListener("loadingdone", measure);
     window.removeEventListener("keydown", onKey);
+    window.removeEventListener("pointerup", onTap);
+    window.removeEventListener("pointerdown", flow.move);
     window.removeEventListener("pointermove", flow.move);
     document.documentElement.removeEventListener("pointerleave", flow.leave);
     document.removeEventListener("visibilitychange", invalidate);
     canvas.removeEventListener("webglcontextlost", onLoss);
     canvas.remove();
+    controls.dispose();
+    tyres.dispose();
     track.dispose();
     disposeMeshes(scene);
     sun.shadow.dispose();

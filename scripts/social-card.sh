@@ -23,9 +23,7 @@ cat <<'SVG'
 SVG
 node --input-type=module <<'JS'
 import {wordmark} from './src/wordmark.ts';
-for(const [name,x] of [['Bhavesh',55],['Soni',830]]) {
-  console.log(wordmark(name).replace('<svg ', '<svg x="'+x+'" y="91" width="'+(x===55?742:320)+'" height="149" '));
-}
+console.log(wordmark().replace('<svg ', '<svg x="251" y="81" width="698" height="194" '));
 JS
 cat <<'SVG'
 </svg>

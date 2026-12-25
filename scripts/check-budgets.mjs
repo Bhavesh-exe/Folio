@@ -44,8 +44,10 @@ if (!initial.size)
 const lazy = js.filter((path) => !initial.has(path));
 const initialGzip = sum([...initial], gzip);
 const glbs = all.filter((path) => path.endsWith(".glb"));
-const glbBytes = sum(glbs, bytes);
-const poster = join(root, "phone.webp");
+const wheel = join(root, "steering.glb");
+const wheelBytes = bytes(wheel);
+const glbBytes = sum(glbs.filter(path => path !== wheel), bytes);
+const poster = join(root, "frame.webp");
 const posterBytes = bytes(poster);
 const decoder = resolve(
   "node_modules/three/examples/jsm/libs/meshopt_decoder.module.js",
@@ -58,7 +60,7 @@ console.log(
   `Meshopt decoder source: ${bytes(decoder)} bytes, ${gzip(decoder)} gzip bytes (included in bundled JS; not an additional transfer)`,
 );
 console.log(
-  `Combined GLBs: ${glbBytes} bytes (limit <2000000); phone poster: ${posterBytes} bytes (target 180000)`,
+  `Steering wheel: ${wheelBytes} bytes (limit <1500000); car GLBs: ${glbBytes} bytes (limit <2000000); shared poster: ${posterBytes} bytes (target 180000)`,
 );
 const markers = [
   "Spoor",
@@ -81,6 +83,7 @@ console.log(`Private fixture markers: ${leaks.length} found`);
 if (leaks.length) console.error(leaks.join("\n"));
 if (
   initialGzip > 100_000 ||
+  wheelBytes >= 1_500_000 ||
   glbBytes >= 2_000_000 ||
   posterBytes > 180_000 ||
   leaks.length ||

@@ -52,6 +52,20 @@ Production artifacts may include the three approved, clearly labeled planned pro
 
 The entry point in src/main.ts waits for load and a paint opportunity before importing src/scene.ts. Motion, data saving and WebGL 2 capability gate the import. The poster stays visible until a rendered canvas is attached. A stale asynchronous load cannot replace a newer motion choice.
 
-ScrollTrigger and resize events invalidate one animation frame. The scene follows native scroll with 70 ms exponential damping and monotone cubic interpolation between project anchors. The mobile text cutout uses the actual page position. Restored views and jumps larger than a viewport bypass easing. Once settled, visible airflow and a gentle mobile camera orbit request more frames. The camera and interpolation live in src/lap.ts, with the tunnel strip and road in src/tunnel.ts and src/circuit.ts. The decorative field in src/field.ts supplies the batched geometry in src/airflow.ts.
+ScrollTrigger and resize events invalidate one animation frame. The scene follows native scroll with 70 ms exponential damping and monotone cubic interpolation between project anchors. The mobile text cutout uses the actual page position. Restored views and jumps larger than a viewport bypass easing. Once settled, visible airflow and a gentle camera orbit request more frames. The camera and interpolation live in src/lap.ts, with the tunnel strip and road in src/tunnel.ts and src/circuit.ts. The decorative field in src/field.ts supplies the batched geometry in src/airflow.ts.
 
-FrameQuality in src/quality.ts compares one-second samples after warm-up. Four seconds below 25 fps reduce resolution and strand count. Ten seconds above 40 fps restore a tier. Eight seconds below roughly 14 fps at minimum quality switch to lightweight animated airflow over the poster. Wet mode is available only on the full desktop tier. Validate thresholds on physical devices.
+FrameQuality in src/quality.ts compares one-second samples after warm-up. Four seconds below 25 fps reduce resolution and strand count. Ten seconds above 40 fps restore a tier. Eight seconds below roughly 14 fps at minimum quality switch to lightweight animated airflow over the poster. Wet mode is available on the full quality tier on desktop and mobile. Validate thresholds on physical devices.
+
+## Project stops
+
+The route uses distances along the forward part of the spline. Center each project stop and its reading sheet in the viewport. About follows immediately after the last stop, with the car beside the biography in place of the former apex figure. Kerbs and their paint share the same distance ranges.
+
+The planned collection opens directly on the first stall. The scene reads each heading and paints it onto the road. The car stops when the next article reaches 76% of the viewport height. The reveal starts after the car arrives and the article crosses 73%. The sheet scrolls over the car. The car stays parked until the bottom of the article clears the top of the viewport. The measured article height includes expanded concept details.
+
+The article remains in document flow. Its red rule expands from the centre, a clipped background opens downwards and the text fades in. CSS transitions reverse with the arrival state and keyboard focus skips the animation. Only an active scene adds space between stops and animates the panels. Reduced motion, no JavaScript and failed models keep the complete descriptions inline. Completed case study fixtures retain their separate depth controls.
+
+## About to garage
+
+After About, native scroll drives a reversible half turn until the car points upward, followed by an overhead zoom into the dark `#garage` Tech stack section. The same live steering mesh moves from the cockpit to Tech stack through camera-relative interpolation; the image serves only as a fallback. Reveal the skill labels later and reverse the movement on return. Rear contact patches leave rubber and smoke according to travel and steering, with lower intensity in wet mode. Reduced motion presents a static state. Direct links to About or `#garage` skip intervening animation and land at the requested content. Keep all content readable without the scene.
+
+When a navbar link is clicked while the pit lane is active, follow the lap to its destination, skipping project reading pauses and hiding project sheets during travel. Direct page links and reduced-motion behavior remain unchanged.

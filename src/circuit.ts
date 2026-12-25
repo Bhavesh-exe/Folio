@@ -2,18 +2,36 @@ import { addMarkings } from "./markings.ts";
 import { wetSurface } from "./wet.ts";
 import * as T from "three";
 
-/** An original closed lap; distances along it drive the car and camera. */
+// Keep the project drive on the forward section of the circuit. The return
+// loop closes the mesh beyond the camera's route, after the About handoff.
+export function projectRoute(count: number, length: number) {
+  const stops = Array.from({ length: count }, (_, i) =>
+    (28 + 48 * i / Math.max(1, count - 1)) / length,
+  );
+  return { stops, exit: count ? stops[count - 1] + 10 / length : 25 / length };
+}
+
 export function circuit(scene: T.Scene) {
   const points = [
     [0, 0],
     [0, 14],
-    [0, 28],
-    [-12, 40],
-    [-36, 38],
-    [-43, 18],
-    [-31, 6],
-    [-35, -14],
-    [-18, -26],
+    [0, 26],
+    [0, 32],
+    [-1, 40],
+    [-3.4, 48],
+    [-5.8, 56],
+    [-8.2, 64],
+    [-9.2, 72],
+    [-9.2, 80],
+    [-9.2, 94],
+    [-15, 109],
+    [-37, 116],
+    [-55, 97],
+    [-53, 52],
+    [-39, 22],
+    [-43, -8],
+    [-24, -31],
+    [-5, -29],
     [0, -18],
   ];
   const curve = new T.CatmullRomCurve3(
@@ -126,14 +144,15 @@ export function circuit(scene: T.Scene) {
       if (i) kerbIndices.push(j - 2, j, j - 1, j - 1, j, j + 1);
     }
   };
-  for (const [start, end, side] of [
-    [0.15, 0.27, -1],
-    [0.34, 0.46, -1],
-    [0.55, 0.64, 1],
-    [0.69, 0.79, -1],
-    [0.83, 0.91, -1],
-  ])
-    appendKerb(start, end, side);
+  // Paint and backing use the same distances along the inside of each bend.
+  const kerbRuns = [
+    [32, 45, -1],
+    [60, 73, 1],
+    [97, 121, -1],
+    [138, 160, -1],
+  ];
+  for (const [start, end, side] of kerbRuns)
+    appendKerb(start / length, end / length, side);
   const kerbGeometry = new T.BufferGeometry();
   kerbGeometry.setAttribute(
     "position",
@@ -178,7 +197,7 @@ export function circuit(scene: T.Scene) {
     end,
   );
 
-  addMarkings(scene, curve, length);
+  addMarkings(scene, curve, length, kerbRuns);
   let reflection: ReturnType<typeof wetSurface> | undefined;
   function clearReflection() {
     if (!reflection) return;

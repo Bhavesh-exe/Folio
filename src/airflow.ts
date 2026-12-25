@@ -61,7 +61,7 @@ export function airflow() {
   return {
     lines,
     move(event: PointerEvent) {
-      if (event.pointerType === "touch") return;
+      // A touch drag steers the airflow without intercepting native scroll.
       target.set(
         (2 * event.clientX) / innerWidth - 1,
         1 - (2 * event.clientY) / innerHeight,
